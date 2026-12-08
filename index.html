@@ -35,10 +35,14 @@
     flex-direction: column;
     padding: max(env(safe-area-inset-top), 16px) 16px 0;
   }
+  .screen.tab { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   h1 { font-size: 20px; margin: 0 0 14px; }
   h2 { font-size: 13px; margin: 0 0 10px; color: var(--sub); font-weight: 600; letter-spacing: .04em; }
+  h3 { font-size: 18px; margin: 0 0 4px; }
   .hint { font-size: 12px; color: var(--sub); margin: 8px 0 0; line-height: 1.5; }
   .sub { color: var(--sub); }
+  .lbl { display: block; font-size: 13px; color: #bbb; margin: 12px 0 6px; }
+  .lbl:first-of-type { margin-top: 0; }
 
   button {
     font: inherit; font-weight: 700; color: var(--text);
@@ -47,7 +51,21 @@
   }
   button.primary { background: var(--accent); color: #fff; }
   button.small { padding: 10px 12px; font-size: 14px; }
+  button.danger { color: var(--bad); }
+  button.wide { width: 100%; }
   button:disabled { opacity: .35; }
+
+  select, .txt {
+    width: 100%; font: inherit; font-size: 16px; color: var(--text);
+    background: var(--field); border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 10px;
+  }
+  .row-sel { display: flex; gap: 8px; align-items: center; }
+  .row-sel select { flex: 1; min-width: 0; }
+  .btnrow { display: flex; gap: 8px; margin: 10px 0; }
+  .btnrow button { flex: 1; }
+  .check { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
 
   .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
 
@@ -90,14 +108,59 @@
   #toRun { font-size: 20px; padding: 18px; width: 100%; margin: 4px 0 8px; }
   #setupMsg { color: var(--warn); min-height: 18px; margin-bottom: 32px; }
 
+  /* ===== 下のタブ ===== */
+  #tabs {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: min(100%, 480px); display: flex; background: #161616;
+    border-top: 1px solid var(--line); z-index: 20;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #tabs button { flex: 1; background: none; border-radius: 0; padding: 16px 0; font-size: 15px; color: var(--sub); }
+  #tabs button.active { color: var(--accent); }
+
+  /* ===== 記録シート ===== */
+  .tbl-wrap { overflow-x: auto; margin-top: 8px; }
+  table.sheet { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+  .sheet th, .sheet td { border: 1px solid #3a3a3a; text-align: center; padding: 0; height: 44px; }
+  .sheet thead th { background: #222; font-size: 12px; color: var(--sub); height: 32px; font-weight: 600; }
+  .sheet td.lab { width: 78px; text-align: left; padding: 2px 6px; background: #1d1d1d; }
+  .sheet td.lab b { display: block; font-size: 15px; }
+  .sheet td.lab small { display: block; font-size: 9px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70px; }
+  .sheet td.run { background: var(--card); }
+  .sheet td.run.drop { color: #777; text-decoration: line-through; }
+  .sheet td.na { background: #040404; }
+  .sheet td.tot { width: 60px; font-weight: 800; background: #202020; }
+  .sheet td.tot.part { color: #888; font-weight: 600; }
+  .sheet tr.grand td { background: #222; font-weight: 800; height: 48px; }
+  .sheet tr.grand td.lab { text-align: right; padding-right: 10px; font-size: 13px; }
+  .sheet-prof { margin: 4px 0 0; font-size: 13px; }
+
+  /* ===== 競技設定 ===== */
+  .stage-top { display: flex; gap: 8px; }
+  .stage-top .short { width: 84px; flex: none; text-align: center; font-weight: 700; }
+  .stage-nums { display: flex; gap: 8px; margin: 10px 0 6px; }
+  .stage-nums label { flex: 1; font-size: 12px; color: #bbb; }
+  .stage-nums input {
+    display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 18px; font-weight: 700;
+    text-align: center; color: var(--text); background: var(--field);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 4px;
+  }
+  .stage-ops { display: flex; align-items: center; gap: 8px; }
+  .stage-ops .hint { margin: 0 auto 0 0; }
+  .stage-ops button { padding: 8px 12px; font-size: 14px; }
+  textarea.txt { height: 92px; resize: vertical; font-size: 13px; font-family: ui-monospace, monospace; }
+
   /* ===== 計測画面 ===== */
   .run-top { display: flex; align-items: center; gap: 8px; }
   .run-top .pill:first-of-type { margin-left: auto; }
-  #status { font-size: 22px; font-weight: 700; min-height: 30px; margin: 14px 0 0; }
+  .run-target { margin-top: 12px; }
+  .run-target select { font-weight: 700; border-color: #3a4a6a; }
+  .run-target .hint { margin-top: 6px; }
+  #status { font-size: 22px; font-weight: 700; min-height: 30px; margin: 10px 0 0; }
   #status.wait { color: var(--warn); }
   #status.go { color: var(--ok); }
   #status.done { color: var(--accent); }
-  #total { font-size: 84px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  #total { font-size: 80px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
   #total small { font-size: 24px; color: var(--sub); font-weight: 600; }
 
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 12px; }
@@ -124,17 +187,69 @@
     border-top: 1px solid var(--line);
   }
   .actions-sub { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-  .actions-main { display: flex; gap: 10px; }
-  .huge { padding: 22px 8px; font-size: 22px; }
-  #goBtn { flex: 2; }
+  .actions-main { display: flex; gap: 8px; }
+  .huge { padding: 22px 6px; font-size: 20px; }
+  #goBtn { flex: 1.4; }
+  #recBtn { flex: 1.2; background: #1f7a3f; color: #fff; }
   #resetBtn { flex: 1; }
+
+  /* ===== ダイアログ・通知 ===== */
+  #modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 50;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  #modalBody {
+    background: #1c1c1c; width: min(100%, 480px); border-radius: 18px 18px 0 0;
+    padding: 18px 16px max(env(safe-area-inset-bottom), 16px);
+    max-height: 92vh; max-height: 92dvh; overflow-y: auto;
+  }
+  .m-sub { color: var(--sub); font-size: 13px; margin-bottom: 8px; }
+  .warn { color: var(--warn); font-size: 13px; min-height: 18px; margin: 6px 0; }
+  .cf-time { display: flex; align-items: center; gap: 8px; }
+  .cf-time input {
+    flex: 1; min-width: 0; font: inherit; font-size: 34px; font-weight: 800; text-align: center;
+    font-variant-numeric: tabular-nums; color: var(--text); background: var(--field);
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px;
+  }
+  .cf-time span { color: var(--sub); }
+  .chips-label { font-size: 12px; color: var(--sub); margin: 12px 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 8px 10px; font-size: 14px; font-variant-numeric: tabular-nums; background: #262626; }
+  .chip.on { background: var(--accent); color: #fff; }
+  .btns { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .btns .big { padding: 16px; font-size: 18px; }
+  .btns-row { display: flex; gap: 8px; }
+  .btns-row button { flex: 1; }
+  .big-total { font-size: 48px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  .done-list { display: flex; flex-wrap: wrap; gap: 10px; font-size: 18px; font-variant-numeric: tabular-nums; margin-top: 8px; }
+  .done-list .drop { color: #777; text-decoration: line-through; }
+
+  #toast {
+    position: fixed; top: max(env(safe-area-inset-top), 12px); left: 50%; transform: translateX(-50%);
+    background: #2b2b2b; color: var(--text); padding: 12px 16px; border-radius: 12px;
+    font-size: 14px; z-index: 60; max-width: 90%; text-align: center; pointer-events: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,.5);
+  }
 </style>
 </head>
 <body>
 
-<!-- ================= 設定画面 ================= -->
-<main id="setup" class="screen">
+<!-- ================= 計測の準備(設定)画面 ================= -->
+<main id="setup" class="screen tab">
   <h1>Steel Timer</h1>
+
+  <section class="card">
+    <h2>記録</h2>
+    <label class="lbl" for="selSheet">記録先のシート(選手)</label>
+    <div class="row-sel">
+      <select id="selSheet"></select>
+      <button id="newSheetBtn" class="small">新規</button>
+    </div>
+    <label class="lbl" for="selStage">これから撃つ種目</label>
+    <select id="selStage"></select>
+    <p class="hint" id="recInfo"></p>
+    <label class="check"><input type="checkbox" id="autoPrompt"><span>弾数に達したら記録の確認を自動で出す</span></label>
+  </section>
 
   <section class="card">
     <h2>モード</h2>
@@ -211,6 +326,61 @@
   <div id="setupMsg" class="hint"></div>
 </main>
 
+<!-- ================= 記録シート画面 ================= -->
+<main id="sheet" class="screen tab" hidden>
+  <h1>記録シート</h1>
+
+  <div id="sheetEmpty" class="card" hidden>
+    <p style="margin:0 0 12px;line-height:1.6">まだシートがありません。選手ごとにシートを作ると、種目ごとのタイムを表に記録できます。</p>
+    <button id="sheetFirstNew" class="primary wide">シートを作る</button>
+  </div>
+
+  <div id="sheetBody">
+    <select id="sheetSel"></select>
+    <div class="btnrow">
+      <button id="sheetNew" class="small">新規</button>
+      <button id="sheetEdit" class="small">名前・競技を変更</button>
+      <button id="sheetDel" class="small danger">削除</button>
+    </div>
+    <div class="sheet-prof sub" id="sheetProf"></div>
+    <div class="tbl-wrap"><table class="sheet" id="sheetTbl"></table></div>
+    <p class="hint">タイムの欄をタップすると、入力・修正できます。種目名をタップすると、その種目で計測を始められます。取り消し線の欄は、合計に入らない回(悪かった回)です。黒い欄はその種目の計測回数を超える部分です。</p>
+    <button id="sheetCopy" class="small wide" style="margin-top:10px">表をコピー(スプレッドシートなどに貼り付け)</button>
+  </div>
+</main>
+
+<!-- ================= 競技設定(プロファイル)画面 ================= -->
+<main id="prof" class="screen tab" hidden>
+  <h1>競技設定</h1>
+
+  <section class="card">
+    <h2>プロファイル(競技)</h2>
+    <select id="profSel"></select>
+    <div class="btnrow">
+      <button id="profNew" class="small">新規</button>
+      <button id="profDup" class="small">複製</button>
+      <button id="profDel" class="small danger">削除</button>
+    </div>
+    <label class="lbl" for="profName">競技名</label>
+    <input id="profName" class="txt" type="text" placeholder="例: スティールチャレンジ">
+    <p class="hint" id="profInfo"></p>
+  </section>
+
+  <div id="stageList"></div>
+  <button id="addStage" class="small wide" style="margin-bottom:12px">＋ 種目を追加</button>
+  <p class="hint" style="margin-top:0">「計測回数」= 1つの種目で何回撃つか / 「採用数」= そのうち良いタイム(短い順)を何回分合計するか / 「弾数」= 1回に撃つ弾の数(この数に達すると記録の確認が自動で出ます)</p>
+
+  <section class="card" style="margin-top:16px">
+    <h2>バックアップ</h2>
+    <p class="hint" style="margin:0 0 10px">記録はこの端末のブラウザ内に保存されます。iPhoneのSafariは、長い間開かないとデータが消えることがあります。大会の前後などに「書き出し」を押し、出てきた文字をメモなどに貼って保管してください。機種変更のときも、この方法でデータを移せます。</p>
+    <textarea id="backupBox" class="txt" placeholder="書き出した文字をここに貼り付けて「復元」"></textarea>
+    <div class="btnrow">
+      <button id="backupOut" class="small">書き出し(コピー)</button>
+      <button id="backupIn" class="small">この内容で復元</button>
+    </div>
+  </section>
+</main>
+
 <!-- ================= 計測画面 ================= -->
 <main id="run" class="screen" hidden>
   <header class="run-top">
@@ -218,6 +388,11 @@
     <span id="runMode" class="pill"></span>
     <span id="runMic" class="pill ok">マイクON</span>
   </header>
+
+  <div id="runTarget" class="run-target" hidden>
+    <select id="runStage"></select>
+    <div id="runSheet" class="hint"></div>
+  </div>
 
   <div id="status"></div>
   <div id="total">0.00<small> s</small></div>
@@ -245,21 +420,32 @@
     </div>
     <div class="actions-main">
       <button id="goBtn" class="primary huge">スタート</button>
+      <button id="recBtn" class="huge" hidden>記録</button>
       <button id="resetBtn" class="huge">リセット</button>
     </div>
   </div>
 </main>
+
+<nav id="tabs">
+  <button data-screen="setup" class="active">計測</button>
+  <button data-screen="sheet">記録</button>
+  <button data-screen="prof">競技設定</button>
+</nav>
+
+<div id="modal" hidden><div id="modalBody"></div></div>
+<div id="toast" hidden></div>
 
 <script>
 const BEEP_LEN = 0.25;          // ブザーの長さ(秒)
 const IGNORE_AFTER_BEEP = 0.30; // ブザー音を誤検知しないための無視時間(秒)
 const DB_MIN = -60;             // メーターの下限(dB)。上限は0 dB(これ以上の音は録音できない)
 const STORE_KEY = 'steelTimer.settings.v1';
+const DATA_KEY = 'steelTimer.data.v1';
 
 const MODES = {
-  multi:  { label: '連続',         max: Infinity, hint: 'リセットするまで何発でも計測します。ブザーまでの待ちは2〜4秒のランダムです。' },
-  single: { label: '1発',          max: 1,        hint: '1発だけ計測して終了します。ブザーまでの待ちは2〜4秒のランダムです。' },
-  first:  { label: 'タイマー指定', max: 1,        hint: '1発だけ計測して終了します。スタートからブザーまでの時間を指定できます。' },
+  multi:  { label: '連続',         max: Infinity, hint: 'リセットするまで何発でも計測します。ブザーまでの待ちは2〜4秒のランダムです。種目の記録は、このモードで行います。' },
+  single: { label: '1発',          max: 1,        hint: '1発だけ計測して終了します。ブザーまでの待ちは2〜4秒のランダムです。(記録シートには記録されません)' },
+  first:  { label: 'タイマー指定', max: 1,        hint: '1発だけ計測して終了します。スタートからブザーまでの時間を指定できます。(記録シートには記録されません)' },
 };
 // 数字入力の範囲(dec = 小数点以下の桁数)
 const FIELDS = {
@@ -267,11 +453,14 @@ const FIELDS = {
   dead:  { min: 20,  max: 2000, dec: 0 },
   delay: { min: 0.5, max: 60,   dec: 1 },
 };
-const settings = { mode: 'multi', th: -10, dead: 200, delay: 3 };
+const settings = { mode: 'multi', th: -10, dead: 200, delay: 3, autoPrompt: true };
 
 const $ = (id) => document.getElementById(id);
 const bars = document.querySelectorAll('.bar');
 const thLines = document.querySelectorAll('.thLine');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (x) => x.toFixed(2);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 // ---- 状態 ----
 let ctx = null, stream = null, node = null, wakeLock = null;
@@ -283,24 +472,186 @@ let shots = [];       // {t: ブザーからの秒数, split: 前の発砲から
 let lastShotTime = 0;
 let framePeak = 0, level = 0, holdPeak = 0, holdAt = 0;
 let beepNodes = null;
+let store = null;     // 記録データ(競技プロファイル・シート)
+let storageWarned = false;
+
+// ================= 小さな道具 =================
+let toastTimer = null;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2800);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 次の方法を試す */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+function parseTime(s) {
+  const n = String(s).trim()
+    .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[．。,]/g, '.');
+  const v = parseFloat(n);
+  if (!Number.isFinite(v) || v <= 0 || v >= 1000) return null;
+  return Math.round(v * 100) / 100;
+}
+function clampInt(v, min, max, def) {
+  const n = parseInt(v, 10);
+  if (!Number.isFinite(n)) return def;
+  return Math.min(max, Math.max(min, n));
+}
+
+// ダイアログ(下から出てくる確認画面)
+function openModal(html, wire) {
+  $('modalBody').innerHTML = html;
+  $('modal').hidden = false;
+  $('modalBody').scrollTop = 0;
+  if (wire) wire($('modalBody'));
+}
+function closeModal() {
+  $('modal').hidden = true;
+  $('modalBody').innerHTML = '';
+}
 
 // ================= 設定の保存・読み込み =================
 function clampField(key, v) {
   const f = FIELDS[key];
   return Number(Math.min(f.max, Math.max(f.min, v)).toFixed(f.dec));
 }
+function applySettings(s) {
+  if (!s || typeof s !== 'object') return;
+  if (MODES[s.mode]) settings.mode = s.mode;
+  for (const k of Object.keys(FIELDS)) {
+    if (Number.isFinite(s[k])) settings[k] = clampField(k, s[k]);
+  }
+  if (typeof s.autoPrompt === 'boolean') settings.autoPrompt = s.autoPrompt;
+}
 function loadSettings() {
-  try {
-    const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if (!s) return;
-    if (MODES[s.mode]) settings.mode = s.mode;
-    for (const k of Object.keys(FIELDS)) {
-      if (Number.isFinite(s[k])) settings[k] = clampField(k, s[k]);
-    }
-  } catch (e) { /* 保存できない環境でも動作には影響なし */ }
+  try { applySettings(JSON.parse(localStorage.getItem(STORE_KEY) || 'null')); } catch (e) { /* 保存できない環境でも動作には影響なし */ }
 }
 function saveSettings() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch (e) {}
+}
+
+// ================= 記録データ(プロファイル・シート) =================
+function steelProfile() {
+  const st = (short, name, runs, counted) => ({ id: uid(), short, name, runs, counted, shots: 5 });
+  return {
+    id: uid(),
+    name: 'スティールチャレンジ',
+    stages: [
+      st('FG', 'ファイブ・トゥ・ゴー', 5, 4),
+      st('AC', 'アクセラレーター', 5, 4),
+      st('PE', 'ペンデュラム', 5, 4),
+      st('SH', 'ショウダウン', 4, 3),
+      st('OL', 'アウターリミッツ', 3, 2),
+      st('SD', 'スピードオプション', 5, 4),
+      st('SO', 'スモーク&ホープ', 5, 4),
+      st('RA', 'ラウンドアバウト', 5, 4),
+    ],
+  };
+}
+function emptyStore() {
+  return { v: 1, profiles: [steelProfile()], sheets: [], sel: { sheetId: null, stageId: null }, view: { sheetId: null, profileId: null } };
+}
+function profileById(id) { return store.profiles.find((p) => p.id === id) || null; }
+function sheetById(id) { return store.sheets.find((s) => s.id === id) || null; }
+function profileOf(sh) { return profileById(sh.profileId) || store.profiles[0]; }
+function selSheet() { return sheetById(store.sel.sheetId); }
+function selStage() {
+  const sh = selSheet();
+  if (!sh) return null;
+  return profileOf(sh).stages.find((s) => s.id === store.sel.stageId) || null;
+}
+function fixStage(st) {
+  st.runs = clampInt(st.runs, 1, 20, 5);
+  st.counted = clampInt(st.counted, 1, st.runs, Math.min(4, st.runs));
+  st.shots = clampInt(st.shots, 1, 50, 5);
+}
+function normalizeStore() {
+  store.profiles.forEach((p) => {
+    if (!p.id) p.id = uid();
+    p.name = String(p.name == null ? '' : p.name);
+    if (!Array.isArray(p.stages) || !p.stages.length) p.stages = [{ id: uid(), short: 'S1', name: '種目1', runs: 5, counted: 4, shots: 5 }];
+    p.stages.forEach((st) => {
+      if (!st.id) st.id = uid();
+      st.short = String(st.short == null ? '' : st.short);
+      st.name = String(st.name == null ? '' : st.name);
+      fixStage(st);
+    });
+  });
+  const profIds = new Set(store.profiles.map((p) => p.id));
+  store.sheets.forEach((sh) => {
+    if (!profIds.has(sh.profileId)) sh.profileId = store.profiles[0].id;
+    if (!sh.results || typeof sh.results !== 'object') sh.results = {};
+    sh.name = String(sh.name == null ? '' : sh.name);
+  });
+  if (!sheetById(store.sel.sheetId)) store.sel.sheetId = null;
+  const sh = selSheet();
+  const prof = sh ? profileOf(sh) : null;
+  if (!prof) store.sel.stageId = null;
+  else if (!prof.stages.some((s) => s.id === store.sel.stageId)) store.sel.stageId = prof.stages[0].id;
+  if (!sheetById(store.view.sheetId)) store.view.sheetId = store.sheets.length ? store.sheets[0].id : null;
+  if (!profIds.has(store.view.profileId)) store.view.profileId = store.profiles[0].id;
+}
+function loadStore() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(DATA_KEY) || 'null'); } catch (e) {}
+  if (!s || !Array.isArray(s.profiles) || !s.profiles.length) s = emptyStore();
+  if (!Array.isArray(s.sheets)) s.sheets = [];
+  if (!s.sel) s.sel = { sheetId: null, stageId: null };
+  if (!s.view) s.view = { sheetId: null, profileId: null };
+  store = s;
+  normalizeStore();
+}
+function saveStore() {
+  try {
+    localStorage.setItem(DATA_KEY, JSON.stringify(store));
+  } catch (e) {
+    if (!storageWarned) {
+      storageWarned = true;
+      toast('この環境では記録を保存できません(プライベートブラウズなど)');
+    }
+  }
+}
+
+// ---- シートの記録を読み書きする ----
+function getRuns(sh, st) {
+  const a = sh.results[st.id] || [];
+  const out = [];
+  for (let i = 0; i < st.runs; i++) out.push(Number.isFinite(a[i]) ? a[i] : null);
+  return out;
+}
+function setRun(sh, st, i, t) {
+  const a = Array.isArray(sh.results[st.id]) ? sh.results[st.id].slice() : [];
+  while (a.length < st.runs) a.push(null);
+  a[i] = t;
+  sh.results[st.id] = a;
+  saveStore();
+}
+function nextSlot(sh, st) { return getRuns(sh, st).findIndex((v) => v === null); }   // 空きがなければ -1
+
+// 種目ごとの合計(良い順に「採用数」回分を足す)
+function stageStats(sh, st) {
+  const runs = getRuns(sh, st);
+  const rec = runs.map((t, i) => ({ t, i })).filter((x) => x.t !== null);
+  const best = rec.slice().sort((a, b) => a.t - b.t || a.i - b.i).slice(0, st.counted);
+  const cents = best.reduce((s, x) => s + Math.round(x.t * 100), 0);
+  return { runs, recorded: rec.length, complete: rec.length >= st.runs, used: new Set(best.map((x) => x.i)), total: cents / 100 };
+}
+function stageLabel(sh, st) {
+  return `${st.short} ${st.name}(${stageStats(sh, st).recorded}/${st.runs})`;
 }
 
 // ================= 設定値の反映 =================
@@ -312,6 +663,7 @@ function refreshFields() {
   $('delay').value = settings.delay;
   $('delayNum').value = settings.delay.toFixed(1);
   $('thQuick').textContent = settings.th.toFixed(1) + ' dB';
+  $('autoPrompt').checked = settings.autoPrompt;
   const pos = ((settings.th - DB_MIN) / -DB_MIN * 100) + '%';
   thLines.forEach((el) => { el.style.left = pos; });
 }
@@ -340,6 +692,8 @@ function setMode(m) {
   $('modeHint').textContent = MODES[m].hint;
   $('field-delay').hidden = m !== 'first';
   $('runMode').textContent = MODES[m].label;
+  renderTarget();
+  updateRunUI();
 }
 
 // ================= マイク =================
@@ -434,6 +788,7 @@ async function releaseAudio() {
 async function stopMic(message) {
   micOn = false;
   cancelBeep();
+  closeModal();
   state = 'idle';
   started = false;
   shots = [];
@@ -497,6 +852,8 @@ function onBlock(peak, time) {
     state = 'done';
     setStatus('終了!', 'done');
     updateRunUI();
+  } else if (recordingActive() && settings.autoPrompt && shots.length === selStage().shots) {
+    openConfirm();   // 弾数に達したら、記録の確認を出す
   }
 }
 
@@ -568,10 +925,129 @@ function undoShot() {
   updateRunUI();
 }
 
+// ================= 記録の確認と保存 =================
+function recordingActive() {
+  return !!(selSheet() && selStage() && settings.mode === 'multi');
+}
+
+function openConfirm() {
+  if (!recordingActive() || !shots.length || !$('modal').hidden) return;
+  const sh = selSheet(), st = selStage();
+  const prevState = state;
+  if (state === 'armed') state = 'done';   // 確認中は検知を止める
+  updateRunUI();
+
+  const last = shots[shots.length - 1];
+  const runs = getRuns(sh, st);
+  let slot = runs.findIndex((v) => v === null);
+  if (slot < 0) slot = st.runs - 1;
+  const opts = runs.map((v, i) => `<option value="${i}">${i + 1}回目(${v === null ? '未記録' : fmt(v)})</option>`).join('');
+  const chips = shots.length > 1
+    ? '<div class="chips-label">弾ごとの時間(タップすると、その時間を使います)</div><div class="chips">'
+      + shots.map((s, i) => `<button type="button" class="chip${i === shots.length - 1 ? ' on' : ''}" data-t="${fmt(s.t)}">#${i + 1} ${fmt(s.t)}</button>`).join('')
+      + '</div>'
+    : '';
+
+  openModal(`
+    <h3>記録の確認</h3>
+    <div class="m-sub">${esc(st.short)} ${esc(st.name)} ・ ${esc(sh.name)}</div>
+    <label class="lbl" for="cfSlot">記録する枠</label>
+    <select id="cfSlot">${opts}</select>
+    <div class="warn" id="cfWarn"></div>
+    <label class="lbl" for="cfTime">タイム(違っていたら直せます)</label>
+    <div class="cf-time"><input id="cfTime" type="text" inputmode="decimal" value="${fmt(last.t)}"><span>秒</span></div>
+    ${chips}
+    <div class="btns">
+      <button id="cfOk" class="primary big">記録する</button>
+      <div class="btns-row">
+        <button id="cfBack">続けて計測</button>
+        <button id="cfDrop" class="danger">記録せず破棄</button>
+      </div>
+    </div>`, (box) => {
+    const slotEl = box.querySelector('#cfSlot');
+    const timeEl = box.querySelector('#cfTime');
+    const warnEl = box.querySelector('#cfWarn');
+    slotEl.value = String(slot);
+    const updateWarn = () => {
+      const v = runs[Number(slotEl.value)];
+      warnEl.textContent = v === null ? '' : `この枠には ${fmt(v)} が記録されています。記録すると上書きされます。`;
+    };
+    updateWarn();
+    slotEl.addEventListener('change', updateWarn);
+    box.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
+      timeEl.value = c.dataset.t;
+      box.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === c));
+    }));
+    box.querySelector('#cfOk').addEventListener('click', () => {
+      const t = parseTime(timeEl.value);
+      if (t === null) { warnEl.textContent = 'タイムは 0.01〜999.99 の数字で入力してください。'; return; }
+      const i = Number(slotEl.value);
+      const wasComplete = stageStats(sh, st).complete;
+      setRun(sh, st, i, t);
+      closeModal();
+      resetRound();
+      renderTarget();
+      toast(`${st.short} ${i + 1}回目 ${fmt(t)} を記録しました`);
+      // 今回の記録で全回がそろったときだけ、完了のお知らせを出す(上書きのときは出さない)
+      if (!wasComplete && stageStats(sh, st).complete) openComplete(sh, st);
+    });
+    box.querySelector('#cfBack').addEventListener('click', () => {
+      closeModal();
+      state = prevState;           // 計測を続ける
+      updateRunUI();
+    });
+    box.querySelector('#cfDrop').addEventListener('click', () => {
+      closeModal();
+      resetRound();
+    });
+  });
+}
+
+// 種目の全回が記録されたとき
+function openComplete(sh, st) {
+  const s = stageStats(sh, st);
+  const prof = profileOf(sh);
+  const idx = prof.stages.findIndex((x) => x.id === st.id);
+  const next = prof.stages[idx + 1];
+  const list = s.runs.map((v, i) => (v === null ? '' : `<span class="${s.used.has(i) ? '' : 'drop'}">${fmt(v)}</span>`)).join('');
+  openModal(`
+    <h3>${esc(st.name)} 完了</h3>
+    <div class="big-total">${fmt(s.total)}</div>
+    <div class="m-sub">良い${st.counted}回の合計(全${st.runs}回)</div>
+    <div class="done-list">${list}</div>
+    <div class="btns">
+      ${next ? `<button id="cpNext" class="primary big">次の種目へ(${esc(next.short)})</button>` : ''}
+      <div class="btns-row">
+        <button id="cpSheet">記録シートを見る</button>
+        <button id="cpClose">閉じる</button>
+      </div>
+    </div>`, (box) => {
+    const n = box.querySelector('#cpNext');
+    if (n) n.addEventListener('click', () => {
+      store.sel.stageId = next.id;
+      saveStore();
+      closeModal();
+      renderTarget();
+      toast(`次の種目: ${next.short} ${next.name}`);
+    });
+    box.querySelector('#cpSheet').addEventListener('click', () => {
+      closeModal();
+      store.view.sheetId = sh.id;
+      saveStore();
+      showScreen('sheet');
+    });
+    box.querySelector('#cpClose').addEventListener('click', closeModal);
+  });
+}
+
 // ================= 画面表示 =================
 function showScreen(name) {
-  $('setup').hidden = name !== 'setup';
-  $('run').hidden = name !== 'run';
+  ['setup', 'sheet', 'prof', 'run'].forEach((n) => { $(n).hidden = n !== name; });
+  $('tabs').hidden = name === 'run';
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.screen === name));
+  if (name === 'setup' || name === 'run') renderTarget();
+  if (name === 'sheet') renderSheetTab();
+  if (name === 'prof') renderProfTab();
   window.scrollTo(0, 0);
 }
 function setStatus(text, cls) {
@@ -582,8 +1058,9 @@ function setStatus(text, cls) {
 function updateRunUI() {
   $('goBtn').disabled = !micOn || state === 'armed';
   $('undo').disabled = shots.length === 0;
+  $('recBtn').hidden = !recordingActive();
+  $('recBtn').disabled = shots.length === 0;
 }
-function fmt(x) { return x.toFixed(2); }
 
 function renderShots() {
   const last = shots.length ? shots[shots.length - 1] : null;
@@ -599,6 +1076,61 @@ function renderShots() {
     html += `<li><span class="n">#${i + 1}</span><span class="t">${fmt(s.t)}</span><span class="s">+${fmt(s.split)}</span></li>`;
   }
   $('list').innerHTML = html;
+  updateRunUI();
+}
+
+// 記録先(シート・種目)の選択欄と、計測画面の表示を更新する
+function renderTarget() {
+  if (!store) return;
+  const sh = selSheet();
+  const selSheetEl = $('selSheet');
+  selSheetEl.innerHTML = '<option value="">(記録しない)</option>'
+    + store.sheets.map((s) => `<option value="${s.id}">${esc(s.name)} ・ ${esc(profileOf(s).name)}</option>`).join('');
+  selSheetEl.value = store.sel.sheetId || '';
+
+  const selStageEl = $('selStage');
+  const runStageEl = $('runStage');
+  let info = '';
+  if (sh) {
+    const prof = profileOf(sh);
+    const optHtml = prof.stages.map((st) => `<option value="${st.id}">${esc(stageLabel(sh, st))}</option>`).join('');
+    selStageEl.innerHTML = optHtml;
+    runStageEl.innerHTML = optHtml;
+    selStageEl.value = store.sel.stageId;
+    runStageEl.value = store.sel.stageId;
+    selStageEl.disabled = false;
+    const st = selStage();
+    if (settings.mode !== 'multi') {
+      info = '※ 1発・タイマー指定モードでは記録されません。記録するには「連続」モードにしてください。';
+    } else if (st) {
+      const i = nextSlot(sh, st);
+      info = i >= 0
+        ? `次は ${i + 1}回目 / 全${st.runs}回(良い${st.counted}回の合計)`
+        : `この種目は全${st.runs}回が記録済みです。記録するときに、上書きする枠を選べます。`;
+    }
+  } else {
+    selStageEl.innerHTML = '<option>--</option>';
+    selStageEl.disabled = true;
+    info = store.sheets.length
+      ? '記録しないで、計測だけ行います。'
+      : '記録しないで、計測だけ行います。記録するには「新規」でシート(選手)を作ってください。';
+  }
+  $('recInfo').textContent = info;
+
+  // 計測画面の上のほう
+  const st = selStage();
+  const box = $('runTarget');
+  if (!sh || !st) {
+    box.hidden = true;
+  } else {
+    box.hidden = false;
+    const multi = settings.mode === 'multi';
+    runStageEl.hidden = !multi;
+    const i = nextSlot(sh, st);
+    $('runSheet').textContent = multi
+      ? `${sh.name} のシート ・ ${i >= 0 ? `次は ${i + 1}回目` : '全回記録済み(上書きできます)'}`
+      : '※ このモードでは記録されません';
+  }
   updateRunUI();
 }
 
@@ -626,7 +1158,207 @@ function draw(now) {
   rafId = requestAnimationFrame(draw);
 }
 
+// ================= 記録シート画面 =================
+function renderSheetTab() {
+  const has = store.sheets.length > 0;
+  $('sheetEmpty').hidden = has;
+  $('sheetBody').hidden = !has;
+  if (!has) return;
+  const sh = sheetById(store.view.sheetId) || store.sheets[0];
+  store.view.sheetId = sh.id;
+  $('sheetSel').innerHTML = store.sheets.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  $('sheetSel').value = sh.id;
+  const prof = profileOf(sh);
+  $('sheetProf').textContent = '競技: ' + prof.name;
+
+  const maxRuns = Math.max(1, ...prof.stages.map((s) => s.runs));
+  let head = '<thead><tr><th>種目</th>';
+  for (let i = 0; i < maxRuns; i++) head += `<th>${i + 1}</th>`;
+  head += '<th>合計</th></tr></thead>';
+
+  let body = '<tbody>';
+  let grandCents = 0, done = 0;
+  prof.stages.forEach((st) => {
+    const s = stageStats(sh, st);
+    if (s.complete) { done++; grandCents += Math.round(s.total * 100); }
+    let tds = '';
+    for (let i = 0; i < maxRuns; i++) {
+      if (i >= st.runs) { tds += '<td class="na"></td>'; continue; }
+      const v = s.runs[i];
+      const cls = v === null ? 'run' : (s.used.has(i) ? 'run' : 'run drop');
+      tds += `<td class="${cls}" data-s="${st.id}" data-r="${i}">${v === null ? '' : fmt(v)}</td>`;
+    }
+    body += `<tr><td class="lab" data-lab="${st.id}"><b>${esc(st.short)}</b><small>${esc(st.name)}</small></td>${tds}`
+      + `<td class="tot${s.complete ? '' : ' part'}">${s.recorded ? fmt(s.total) : ''}</td></tr>`;
+  });
+  body += `<tr class="grand"><td class="lab" colspan="${maxRuns + 1}">合計(完了 ${done}/${prof.stages.length}種目)</td>`
+    + `<td class="tot">${done ? fmt(grandCents / 100) : ''}</td></tr></tbody>`;
+  $('sheetTbl').innerHTML = head + body;
+}
+
+// タイムの欄をタップしたとき
+function openCellModal(sh, st, i) {
+  const cur = getRuns(sh, st)[i];
+  openModal(`
+    <h3>${esc(st.short)} ${esc(st.name)}</h3>
+    <div class="m-sub">${esc(sh.name)} ・ ${i + 1}回目</div>
+    <label class="lbl" for="ceTime">タイム</label>
+    <div class="cf-time"><input id="ceTime" type="text" inputmode="decimal" value="${cur === null ? '' : fmt(cur)}" placeholder="例: 2.01"><span>秒</span></div>
+    <div class="warn" id="ceErr"></div>
+    <div class="btns">
+      <button id="ceOk" class="primary big">保存</button>
+      <div class="btns-row">
+        <button id="ceClear" class="danger">未記録に戻す</button>
+        <button id="ceCancel">キャンセル</button>
+      </div>
+    </div>`, (box) => {
+    const input = box.querySelector('#ceTime');
+    const err = box.querySelector('#ceErr');
+    const done = () => { closeModal(); saveStore(); renderSheetTab(); };
+    box.querySelector('#ceOk').addEventListener('click', () => {
+      if (input.value.trim() === '') { setRun(sh, st, i, null); done(); return; }
+      const t = parseTime(input.value);
+      if (t === null) { err.textContent = 'タイムは 0.01〜999.99 の数字で入力してください。'; return; }
+      setRun(sh, st, i, t);
+      done();
+    });
+    box.querySelector('#ceClear').addEventListener('click', () => { setRun(sh, st, i, null); done(); });
+    box.querySelector('#ceCancel').addEventListener('click', closeModal);
+  });
+}
+
+// シートの新規作成・名前と競技の変更
+function openSheetModal(sh) {
+  const isNew = !sh;
+  const profOpts = store.profiles.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  openModal(`
+    <h3>${isNew ? '新しいシート' : 'シートの設定'}</h3>
+    <label class="lbl" for="shName">名前(選手名など)</label>
+    <input id="shName" class="txt" type="text" maxlength="30" placeholder="例: 山田" value="${isNew ? '' : esc(sh.name)}">
+    <label class="lbl" for="shProf">競技</label>
+    <select id="shProf">${profOpts}</select>
+    ${isNew ? '' : '<p class="hint">競技を変えると、別の種目の表になります(元の記録は残ります)。</p>'}
+    <div class="warn" id="shErr"></div>
+    <div class="btns">
+      <button id="shOk" class="primary big">${isNew ? '作成' : '保存'}</button>
+      <button id="shCancel">キャンセル</button>
+    </div>`, (box) => {
+    const nameEl = box.querySelector('#shName');
+    const profEl = box.querySelector('#shProf');
+    profEl.value = isNew ? (profileById(store.view.profileId) || store.profiles[0]).id : sh.profileId;
+    if (isNew) nameEl.focus();
+    box.querySelector('#shOk').addEventListener('click', () => {
+      const name = nameEl.value.trim();
+      if (!name) { box.querySelector('#shErr').textContent = '名前を入力してください。'; return; }
+      if (isNew) {
+        const ns = { id: uid(), name, profileId: profEl.value, results: {}, created: Date.now() };
+        store.sheets.push(ns);
+        store.view.sheetId = ns.id;
+        store.sel.sheetId = ns.id;
+        store.sel.stageId = null;
+      } else {
+        sh.name = name;
+        sh.profileId = profEl.value;
+      }
+      normalizeStore();
+      saveStore();
+      closeModal();
+      renderTarget();
+      if (!$('sheet').hidden) renderSheetTab();
+      toast(isNew ? `「${name}」のシートを作りました` : 'シートを更新しました');
+    });
+    box.querySelector('#shCancel').addEventListener('click', closeModal);
+  });
+}
+
+function openConfirmDelete(title, message, onOk) {
+  openModal(`
+    <h3>${esc(title)}</h3>
+    <p style="line-height:1.6">${esc(message)}</p>
+    <div class="btns">
+      <button id="dlOk" class="danger big">削除する</button>
+      <button id="dlCancel">キャンセル</button>
+    </div>`, (box) => {
+    box.querySelector('#dlOk').addEventListener('click', () => { closeModal(); onOk(); });
+    box.querySelector('#dlCancel').addEventListener('click', closeModal);
+  });
+}
+
+function sheetToTSV(sh) {
+  const prof = profileOf(sh);
+  const maxRuns = Math.max(1, ...prof.stages.map((s) => s.runs));
+  const lines = [];
+  lines.push([sh.name, prof.name].join('\t'));
+  lines.push(['種目', ...Array.from({ length: maxRuns }, (_, i) => `${i + 1}回目`), '合計'].join('\t'));
+  let cents = 0, done = 0;
+  prof.stages.forEach((st) => {
+    const s = stageStats(sh, st);
+    if (s.complete) { done++; cents += Math.round(s.total * 100); }
+    const cells = [];
+    for (let i = 0; i < maxRuns; i++) cells.push(i >= st.runs || s.runs[i] === null ? '' : fmt(s.runs[i]));
+    lines.push([`${st.short} ${st.name}`, ...cells, s.recorded ? fmt(s.total) : ''].join('\t'));
+  });
+  lines.push(['合計(完了' + done + '/' + prof.stages.length + '種目)', ...Array(maxRuns).fill(''), done ? fmt(cents / 100) : ''].join('\t'));
+  return lines.join('\n');
+}
+
+// ================= 競技設定(プロファイル)画面 =================
+function curProfile() { return profileById(store.view.profileId) || store.profiles[0]; }
+
+function renderProfTab() {
+  const prof = curProfile();
+  store.view.profileId = prof.id;
+  $('profSel').innerHTML = store.profiles.map((p) => `<option value="${p.id}">${esc(p.name || '(名前なし)')}</option>`).join('');
+  $('profSel').value = prof.id;
+  $('profName').value = prof.name;
+  const used = store.sheets.filter((s) => s.profileId === prof.id).length;
+  $('profInfo').textContent = used ? `このプロファイルを使っているシート: ${used}件(変更はすべてのシートに反映されます)` : '';
+  $('stageList').innerHTML = prof.stages.map((st, i) => `
+    <div class="card" data-sid="${st.id}">
+      <div class="stage-top">
+        <input class="txt short" data-f="short" maxlength="6" placeholder="略称" value="${esc(st.short)}">
+        <input class="txt" data-f="name" placeholder="種目名" value="${esc(st.name)}">
+      </div>
+      <div class="stage-nums">
+        <label>計測回数<input type="number" inputmode="numeric" min="1" max="20" data-f="runs" value="${st.runs}"></label>
+        <label>採用数<input type="number" inputmode="numeric" min="1" max="20" data-f="counted" value="${st.counted}"></label>
+        <label>弾数<input type="number" inputmode="numeric" min="1" max="50" data-f="shots" value="${st.shots}"></label>
+      </div>
+      <div class="stage-ops">
+        <span class="hint">${st.runs}回撃って、良い${st.counted}回を合計</span>
+        <button data-op="up" ${i === 0 ? 'disabled' : ''} aria-label="上へ">↑</button>
+        <button data-op="down" ${i === prof.stages.length - 1 ? 'disabled' : ''} aria-label="下へ">↓</button>
+        <button data-op="del" class="danger">削除</button>
+      </div>
+    </div>`).join('');
+}
+function stageFromEl(el) {
+  const card = el.closest('[data-sid]');
+  return card ? curProfile().stages.find((s) => s.id === card.dataset.sid) : null;
+}
+function profChanged() { normalizeStore(); saveStore(); }
+
+function backupJSON() {
+  return JSON.stringify({ app: 'steel-timer', v: 1, exported: new Date().toISOString(), settings, store });
+}
+function restoreFrom(text) {
+  let o;
+  try { o = JSON.parse(text); } catch (e) { return '書き出した文字として読み取れませんでした。'; }
+  if (!o || !o.store || !Array.isArray(o.store.profiles) || !o.store.profiles.length || !Array.isArray(o.store.sheets)) {
+    return 'バックアップの形式が違います。';
+  }
+  store = o.store;
+  if (!store.sel) store.sel = { sheetId: null, stageId: null };
+  if (!store.view) store.view = { sheetId: null, profileId: null };
+  normalizeStore();
+  saveStore();
+  applySettings(o.settings);
+  saveSettings();
+  return '';
+}
+
 // ================= ボタンなどの接続 =================
+// 計測画面の設定
 document.querySelectorAll('#modes button').forEach((b) => {
   b.addEventListener('click', () => setMode(b.dataset.mode));
 });
@@ -634,6 +1366,7 @@ for (const k of Object.keys(FIELDS)) {
   $(k).addEventListener('input', (e) => setValue(k, Number(e.target.value)));
   $(k + 'Num').addEventListener('change', (e) => setValue(k, parseFloat(e.target.value)));
 }
+$('autoPrompt').addEventListener('change', (e) => { settings.autoPrompt = e.target.checked; saveSettings(); });
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.step');
   if (!b) return;
@@ -641,6 +1374,24 @@ document.addEventListener('click', (e) => {
   setValue(b.dataset.key, settings[b.dataset.key] + Number(b.dataset.d));
 });
 
+// タブ
+document.querySelectorAll('#tabs button').forEach((b) => {
+  b.addEventListener('click', () => showScreen(b.dataset.screen));
+});
+
+// 記録先の選択
+$('selSheet').addEventListener('change', (e) => {
+  store.sel.sheetId = e.target.value || null;
+  store.sel.stageId = null;
+  normalizeStore();
+  saveStore();
+  renderTarget();
+});
+$('selStage').addEventListener('change', (e) => { store.sel.stageId = e.target.value; saveStore(); renderTarget(); });
+$('runStage').addEventListener('change', (e) => { store.sel.stageId = e.target.value; saveStore(); renderTarget(); });
+$('newSheetBtn').addEventListener('click', () => openSheetModal(null));
+
+// マイクと計測
 $('micStart').addEventListener('click', startMic);
 $('micStop').addEventListener('click', () => stopMic());
 $('toRun').addEventListener('click', async () => {
@@ -654,16 +1405,198 @@ $('toRun').addEventListener('click', async () => {
 });
 $('back').addEventListener('click', () => { resetRound(); showScreen('setup'); });
 $('goBtn').addEventListener('click', startRound);
+$('recBtn').addEventListener('click', openConfirm);
 $('resetBtn').addEventListener('click', resetRound);
 $('undo').addEventListener('click', undoShot);
 
+// 記録シート
+$('sheetSel').addEventListener('change', (e) => { store.view.sheetId = e.target.value; saveStore(); renderSheetTab(); });
+$('sheetNew').addEventListener('click', () => openSheetModal(null));
+$('sheetFirstNew').addEventListener('click', () => openSheetModal(null));
+$('sheetEdit').addEventListener('click', () => { const sh = sheetById(store.view.sheetId); if (sh) openSheetModal(sh); });
+$('sheetDel').addEventListener('click', () => {
+  const sh = sheetById(store.view.sheetId);
+  if (!sh) return;
+  openConfirmDelete(`「${sh.name}」のシートを削除`, 'このシートの記録はすべて消えます。元に戻せません。', () => {
+    store.sheets = store.sheets.filter((s) => s.id !== sh.id);
+    normalizeStore();
+    saveStore();
+    renderSheetTab();
+    renderTarget();
+    toast('シートを削除しました');
+  });
+});
+$('sheetTbl').addEventListener('click', (e) => {
+  const sh = sheetById(store.view.sheetId);
+  if (!sh) return;
+  const prof = profileOf(sh);
+  const cell = e.target.closest('td.run');
+  if (cell) {
+    const st = prof.stages.find((s) => s.id === cell.dataset.s);
+    if (st) openCellModal(sh, st, Number(cell.dataset.r));
+    return;
+  }
+  const lab = e.target.closest('td[data-lab]');
+  if (lab) {
+    const st = prof.stages.find((s) => s.id === lab.dataset.lab);
+    if (!st) return;
+    store.sel.sheetId = sh.id;
+    store.sel.stageId = st.id;
+    saveStore();
+    showScreen('setup');
+    toast(`${sh.name}・${st.short} ${st.name} を選びました`);
+  }
+});
+$('sheetCopy').addEventListener('click', async () => {
+  const sh = sheetById(store.view.sheetId);
+  if (!sh) return;
+  toast((await copyText(sheetToTSV(sh))) ? '表をコピーしました' : 'コピーできませんでした');
+});
+
+// 競技設定
+$('profSel').addEventListener('change', (e) => { store.view.profileId = e.target.value; saveStore(); renderProfTab(); });
+$('profName').addEventListener('input', (e) => {
+  curProfile().name = e.target.value;
+  saveStore();
+  const opt = $('profSel').selectedOptions[0];
+  if (opt) opt.textContent = e.target.value || '(名前なし)';
+});
+$('profNew').addEventListener('click', () => {
+  openModal(`
+    <h3>新しいプロファイル</h3>
+    <label class="lbl" for="pnName">競技名</label>
+    <input id="pnName" class="txt" type="text" maxlength="40" placeholder="例: ○○大会">
+    <div class="warn" id="pnErr"></div>
+    <div class="btns">
+      <button id="pnOk" class="primary big">作成</button>
+      <button id="pnCancel">キャンセル</button>
+    </div>`, (box) => {
+    const nameEl = box.querySelector('#pnName');
+    nameEl.focus();
+    box.querySelector('#pnOk').addEventListener('click', () => {
+      const name = nameEl.value.trim();
+      if (!name) { box.querySelector('#pnErr').textContent = '競技名を入力してください。'; return; }
+      const p = { id: uid(), name, stages: [{ id: uid(), short: 'S1', name: '種目1', runs: 5, counted: 4, shots: 5 }] };
+      store.profiles.push(p);
+      store.view.profileId = p.id;
+      profChanged();
+      closeModal();
+      renderProfTab();
+      toast('プロファイルを作りました。種目を編集してください');
+    });
+    box.querySelector('#pnCancel').addEventListener('click', closeModal);
+  });
+});
+$('profDup').addEventListener('click', () => {
+  const src = curProfile();
+  const p = JSON.parse(JSON.stringify(src));
+  p.id = uid();
+  p.name = src.name + ' のコピー';
+  p.stages.forEach((s) => { s.id = uid(); });
+  store.profiles.push(p);
+  store.view.profileId = p.id;
+  profChanged();
+  renderProfTab();
+  toast('複製しました');
+});
+$('profDel').addEventListener('click', () => {
+  const p = curProfile();
+  if (store.profiles.length <= 1) { toast('プロファイルは1つ以上必要です'); return; }
+  const used = store.sheets.filter((s) => s.profileId === p.id).length;
+  if (used) { toast(`このプロファイルを使うシートが${used}件あります。先にシートを削除するか、競技を変更してください`); return; }
+  openConfirmDelete(`「${p.name}」を削除`, 'このプロファイルの種目の設定が消えます。', () => {
+    store.profiles = store.profiles.filter((x) => x.id !== p.id);
+    store.view.profileId = store.profiles[0].id;
+    profChanged();
+    renderProfTab();
+    toast('削除しました');
+  });
+});
+$('addStage').addEventListener('click', () => {
+  const p = curProfile();
+  p.stages.push({ id: uid(), short: 'S' + (p.stages.length + 1), name: '新しい種目', runs: 5, counted: 4, shots: 5 });
+  profChanged();
+  renderProfTab();
+});
+$('stageList').addEventListener('input', (e) => {
+  const el = e.target.closest('[data-f]');
+  if (!el || (el.dataset.f !== 'short' && el.dataset.f !== 'name')) return;
+  const st = stageFromEl(el);
+  if (!st) return;
+  st[el.dataset.f] = el.value;
+  saveStore();
+});
+$('stageList').addEventListener('change', (e) => {
+  const el = e.target.closest('[data-f]');
+  if (!el || el.dataset.f === 'short' || el.dataset.f === 'name') return;
+  const st = stageFromEl(el);
+  if (!st) return;
+  st[el.dataset.f] = parseInt(el.value, 10);
+  fixStage(st);
+  profChanged();
+  renderProfTab();
+});
+$('stageList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-op]');
+  if (!b) return;
+  const st = stageFromEl(b);
+  const p = curProfile();
+  const i = p.stages.indexOf(st);
+  if (i < 0) return;
+  if (b.dataset.op === 'up' && i > 0) { [p.stages[i - 1], p.stages[i]] = [p.stages[i], p.stages[i - 1]]; profChanged(); renderProfTab(); }
+  if (b.dataset.op === 'down' && i < p.stages.length - 1) { [p.stages[i + 1], p.stages[i]] = [p.stages[i], p.stages[i + 1]]; profChanged(); renderProfTab(); }
+  if (b.dataset.op === 'del') {
+    if (p.stages.length <= 1) { toast('種目は1つ以上必要です'); return; }
+    openConfirmDelete(`「${st.short} ${st.name}」を削除`, 'この種目の行が表から消えます(シートに記録済みのタイムは表示されなくなります)。', () => {
+      p.stages.splice(p.stages.indexOf(st), 1);
+      profChanged();
+      renderProfTab();
+    });
+  }
+});
+
+// バックアップ
+$('backupOut').addEventListener('click', async () => {
+  const json = backupJSON();
+  $('backupBox').value = json;
+  toast((await copyText(json)) ? 'コピーしました。メモなどに貼って保管してください' : '下の欄の文字を、長押しして全選択→コピーしてください');
+});
+$('backupIn').addEventListener('click', () => {
+  const text = $('backupBox').value.trim();
+  if (!text) { toast('復元する文字を、下の欄に貼り付けてください'); return; }
+  openModal(`
+    <h3>バックアップから復元</h3>
+    <p style="line-height:1.6">今のデータ(シート・競技設定)を、貼り付けた内容に置き換えます。よろしいですか?</p>
+    <div class="warn" id="rsErr"></div>
+    <div class="btns">
+      <button id="rsOk" class="primary big">復元する</button>
+      <button id="rsCancel">キャンセル</button>
+    </div>`, (box) => {
+    box.querySelector('#rsOk').addEventListener('click', () => {
+      const err = restoreFrom(text);
+      if (err) { box.querySelector('#rsErr').textContent = err; return; }
+      closeModal();
+      $('backupBox').value = '';
+      setMode(settings.mode);
+      refreshFields();
+      renderProfTab();
+      renderTarget();
+      toast('復元しました');
+    });
+    box.querySelector('#rsCancel').addEventListener('click', closeModal);
+  });
+});
+
 // ---- 起動時 ----
 loadSettings();
+loadStore();
 setMode(settings.mode);
 refreshFields();
+renderTarget();
 renderShots();
 updateMicUI();
 resetRound();
+showScreen('setup');
 </script>
 </body>
 </html>
