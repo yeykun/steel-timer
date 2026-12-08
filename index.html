@@ -5,116 +5,345 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Steel Timer</title>
 <style>
-  :root { color-scheme: dark; }
+  :root {
+    color-scheme: dark;
+    --bg: #111;
+    --card: #1a1a1a;
+    --field: #0e0e0e;
+    --line: #2c2c2c;
+    --text: #eee;
+    --sub: #8a8a8a;
+    --accent: #2f7cf6;
+    --ok: #3ddc84;
+    --warn: #ffb74d;
+    --bad: #ff5252;
+  }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); }
   body {
-    margin: 0;
-    background: #111;
-    color: #eee;
+    color: var(--text);
     font-family: -apple-system, system-ui, "Hiragino Sans", sans-serif;
-    padding: max(env(safe-area-inset-top), 16px) 16px 32px;
     max-width: 480px;
     margin-inline: auto;
+    -webkit-text-size-adjust: 100%;
   }
-  h1 { font-size: 18px; margin: 0 0 12px; color: #aaa; font-weight: 600; }
-  .modes { display: flex; gap: 8px; margin: 0 0 6px; }
-  .mode { padding: 10px 4px; font-size: 15px; background: #222; }
-  .mode.active { background: #2f7cf6; color: #fff; }
-  #status { font-size: 22px; font-weight: 700; min-height: 32px; margin: 12px 0 4px; }
-  #total { font-size: 72px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  #total small { font-size: 24px; color: #888; font-weight: 600; }
-  .meter { position: relative; height: 28px; background: #222; border-radius: 6px; overflow: hidden; margin: 16px 0 4px; }
-  #bar { position: absolute; inset: 0 auto 0 0; width: 0; background: #3ddc84; }
-  #thLine { position: absolute; top: 0; bottom: 0; width: 3px; background: #ff4d4d; left: 83%; }
-  .hint { font-size: 12px; color: #888; margin-bottom: 12px; }
-  .row { display: flex; align-items: center; gap: 12px; margin: 10px 0; font-size: 14px; }
-  .row[hidden] { display: none; }
-  .row label { width: 110px; flex: none; color: #bbb; }
-  .row input[type=range] { flex: 1; }
-  .row output { width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
-  .buttons { display: flex; gap: 10px; margin: 18px 0; }
+  .screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: max(env(safe-area-inset-top), 16px) 16px 0;
+  }
+  h1 { font-size: 20px; margin: 0 0 14px; }
+  h2 { font-size: 13px; margin: 0 0 10px; color: var(--sub); font-weight: 600; letter-spacing: .04em; }
+  .hint { font-size: 12px; color: var(--sub); margin: 8px 0 0; line-height: 1.5; }
+  .sub { color: var(--sub); }
+
   button {
-    flex: 1; padding: 16px 8px; font-size: 18px; font-weight: 700;
-    border: 0; border-radius: 12px; background: #2a2a2a; color: #eee;
+    font: inherit; font-weight: 700; color: var(--text);
+    background: #2a2a2a; border: 0; border-radius: 12px;
+    padding: 12px 14px; touch-action: manipulation;
   }
-  button.primary { background: #2f7cf6; color: #fff; }
-  button:disabled { opacity: 0.4; }
-  ol { list-style: none; padding: 0; margin: 0; }
+  button.primary { background: var(--accent); color: #fff; }
+  button.small { padding: 10px 12px; font-size: 14px; }
+  button:disabled { opacity: .35; }
+
+  .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+
+  /* モード切り替え */
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; padding: 12px 4px; font-size: 15px; }
+  .seg button.active { background: var(--accent); color: #fff; }
+
+  /* マイク */
+  .mic-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .mic-row .pill { margin-right: auto; }
+  .pill {
+    display: inline-block; padding: 5px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 700; background: #2a2a2a; color: var(--sub);
+  }
+  .pill.ok { background: #16361f; color: var(--ok); }
+
+  /* 音量メーター */
+  .meter { position: relative; height: 26px; background: var(--field); border-radius: 6px; overflow: hidden; }
+  .bar { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--ok); }
+  .bar.hit { background: var(--warn); }
+  .thLine { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--bad); left: 83%; }
+  .meter-info { display: flex; justify-content: space-between; font-size: 13px; margin-top: 6px; }
+
+  /* 数字入力+スライダー */
+  .field { padding: 12px 0; border-top: 1px solid var(--line); }
+  .field:first-of-type { border-top: 0; padding-top: 0; }
+  .field-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .field-top label { font-size: 14px; }
+  .num { display: flex; align-items: center; gap: 6px; }
+  .num input {
+    width: 84px; font: inherit; font-size: 18px; font-weight: 700; text-align: right;
+    color: var(--text); background: var(--field); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 8px;
+  }
+  .unit { width: 24px; font-size: 12px; color: var(--sub); }
+  .step { width: 40px; padding: 8px 0; font-size: 18px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+
+  #toRun { font-size: 20px; padding: 18px; width: 100%; margin: 4px 0 8px; }
+  #setupMsg { color: var(--warn); min-height: 18px; margin-bottom: 32px; }
+
+  /* ===== 計測画面 ===== */
+  .run-top { display: flex; align-items: center; gap: 8px; }
+  .run-top .pill:first-of-type { margin-left: auto; }
+  #status { font-size: 22px; font-weight: 700; min-height: 30px; margin: 14px 0 0; }
+  #status.wait { color: var(--warn); }
+  #status.go { color: var(--ok); }
+  #status.done { color: var(--accent); }
+  #total { font-size: 84px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  #total small { font-size: 24px; color: var(--sub); font-weight: 600; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 12px; }
+  .stats div { background: var(--card); border-radius: 10px; padding: 8px 4px; text-align: center; }
+  .stats span { display: block; font-size: 11px; color: var(--sub); }
+  .stats b { font-size: 18px; font-variant-numeric: tabular-nums; }
+
+  .quick { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0 12px; font-size: 14px; }
+  .quick b { min-width: 90px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; }
+
+  ol { list-style: none; padding: 0; margin: 0 0 12px; flex: 1; }
   li {
     display: flex; justify-content: space-between; align-items: baseline;
-    padding: 10px 12px; margin-bottom: 6px; background: #1b1b1b; border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 6px; background: var(--card); border-radius: 8px;
     font-variant-numeric: tabular-nums;
   }
-  li .n { color: #888; width: 36px; }
+  li .n { color: var(--sub); width: 40px; }
   li .t { font-size: 24px; font-weight: 700; }
   li .s { color: #8ab4ff; font-size: 16px; }
+
+  .actions {
+    position: sticky; bottom: 0; background: var(--bg);
+    padding: 10px 0 max(env(safe-area-inset-bottom), 12px);
+    border-top: 1px solid var(--line);
+  }
+  .actions-sub { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .actions-main { display: flex; gap: 10px; }
+  .huge { padding: 22px 8px; font-size: 22px; }
+  #goBtn { flex: 2; }
+  #resetBtn { flex: 1; }
 </style>
 </head>
 <body>
-  <h1>Steel Timer (prototype)</h1>
 
-  <div class="modes">
-    <button class="mode active" data-mode="multi">連続</button>
-    <button class="mode" data-mode="single">1発</button>
-    <button class="mode" data-mode="first">タイマー指定</button>
-  </div>
-  <div class="hint" id="modeHint"></div>
+<!-- ================= 設定画面 ================= -->
+<main id="setup" class="screen">
+  <h1>Steel Timer</h1>
 
-  <div id="status">「マイク開始」を押してください</div>
+  <section class="card">
+    <h2>モード</h2>
+    <div class="seg" id="modes">
+      <button data-mode="multi">連続</button>
+      <button data-mode="single">1発</button>
+      <button data-mode="first">タイマー指定</button>
+    </div>
+    <p class="hint" id="modeHint"></p>
+  </section>
+
+  <section class="card">
+    <h2>マイク</h2>
+    <div class="mic-row">
+      <span id="micState" class="pill">停止中</span>
+      <button id="micStart" class="primary small">マイク開始</button>
+      <button id="micStop" class="small" disabled>マイク停止</button>
+    </div>
+    <div class="meter"><div class="bar"></div><div class="thLine"></div></div>
+    <div class="meter-info">
+      <span>直近の最大音量: <b id="peakText">--</b></span>
+      <span class="sub">-60 〜 0 dB</span>
+    </div>
+    <p class="hint">緑 = 今の音量 / 赤線 = しきい値(緑が赤線を超えると発砲と判定)。撃ったあとの「直近の最大音量」を見て、しきい値を決めてください。</p>
+  </section>
+
+  <section class="card">
+    <h2>設定</h2>
+
+    <div class="field">
+      <div class="field-top">
+        <label for="thNum">感度しきい値</label>
+        <div class="num">
+          <button type="button" class="step" data-key="th" data-d="-0.5" aria-label="下げる">−</button>
+          <input id="thNum" type="number" step="0.1" min="-60" max="0">
+          <button type="button" class="step" data-key="th" data-d="0.5" aria-label="上げる">+</button>
+          <span class="unit">dB</span>
+        </div>
+      </div>
+      <input id="th" type="range" min="-60" max="0" step="0.5">
+      <p class="hint">0に近いほど大きい音だけ反応します(例: -3)。小数も入力できます。</p>
+    </div>
+
+    <div class="field">
+      <div class="field-top">
+        <label for="deadNum">無視時間</label>
+        <div class="num">
+          <button type="button" class="step" data-key="dead" data-d="-10" aria-label="下げる">−</button>
+          <input id="deadNum" type="number" step="10" min="20" max="2000">
+          <button type="button" class="step" data-key="dead" data-d="10" aria-label="上げる">+</button>
+          <span class="unit">ms</span>
+        </div>
+      </div>
+      <input id="dead" type="range" min="50" max="600" step="10">
+      <p class="hint">発砲を検知した直後、この時間は次の音を無視します(的に当たる音の誤検知防止)。</p>
+    </div>
+
+    <div class="field" id="field-delay" hidden>
+      <div class="field-top">
+        <label for="delayNum">ブザーまでの秒数</label>
+        <div class="num">
+          <button type="button" class="step" data-key="delay" data-d="-0.5" aria-label="下げる">−</button>
+          <input id="delayNum" type="number" step="0.1" min="0.5" max="60">
+          <button type="button" class="step" data-key="delay" data-d="0.5" aria-label="上げる">+</button>
+          <span class="unit">秒</span>
+        </div>
+      </div>
+      <input id="delay" type="range" min="1" max="10" step="0.5">
+      <p class="hint">「スタート」を押してからブザーが鳴るまでの時間です。</p>
+    </div>
+  </section>
+
+  <button id="toRun" class="primary">計測画面へ</button>
+  <div id="setupMsg" class="hint"></div>
+</main>
+
+<!-- ================= 計測画面 ================= -->
+<main id="run" class="screen" hidden>
+  <header class="run-top">
+    <button id="back" class="small">← 設定</button>
+    <span id="runMode" class="pill"></span>
+    <span id="runMic" class="pill ok">マイクON</span>
+  </header>
+
+  <div id="status"></div>
   <div id="total">0.00<small> s</small></div>
-  <div id="count" class="hint">0発</div>
 
-  <div class="meter"><div id="bar"></div><div id="thLine"></div></div>
-  <div class="hint">緑 = 今の音量(dB表示。右ほど大きい音) / 赤線 = しきい値(緑が赤線を超えると発砲と判定)</div>
-
-  <div class="row">
-    <label for="th">感度しきい値</label>
-    <input id="th" type="range" min="-60" max="0" step="1" value="-10">
-    <output id="thOut">-10 dB</output>
-  </div>
-  <div class="row">
-    <label for="dead">無視時間(ms)</label>
-    <input id="dead" type="range" min="50" max="600" step="10" value="200">
-    <output id="deadOut">200</output>
-  </div>
-  <div class="row" id="delayRow" hidden>
-    <label for="delay">ブザーまで(秒)</label>
-    <input id="delay" type="range" min="1" max="10" step="0.5" value="3">
-    <output id="delayOut">3.0</output>
+  <div class="stats">
+    <div><span>発数</span><b id="sCount">0</b></div>
+    <div><span>初弾</span><b id="sFirst">--</b></div>
+    <div><span>ベスト</span><b id="sBest">--</b></div>
+    <div><span>平均</span><b id="sAvg">--</b></div>
   </div>
 
-  <div class="buttons">
-    <button id="micBtn" class="primary">マイク開始</button>
-    <button id="goBtn" disabled>スタート</button>
-    <button id="resetBtn">リセット</button>
+  <div class="meter"><div class="bar"></div><div class="thLine"></div></div>
+  <div class="quick">
+    <span class="sub">感度</span>
+    <button type="button" class="step" data-key="th" data-d="-0.5" aria-label="下げる">−</button>
+    <b id="thQuick">-10.0 dB</b>
+    <button type="button" class="step" data-key="th" data-d="0.5" aria-label="上げる">+</button>
   </div>
 
   <ol id="list"></ol>
 
+  <div class="actions">
+    <div class="actions-sub">
+      <button id="undo" class="small" disabled>直前の1発を削除</button>
+    </div>
+    <div class="actions-main">
+      <button id="goBtn" class="primary huge">スタート</button>
+      <button id="resetBtn" class="huge">リセット</button>
+    </div>
+  </div>
+</main>
+
 <script>
 const BEEP_LEN = 0.25;          // ブザーの長さ(秒)
 const IGNORE_AFTER_BEEP = 0.30; // ブザー音を誤検知しないための無視時間(秒)
-const DB_MIN = -60;             // メーターと感度スライダーの下限(dB)
+const DB_MIN = -60;             // メーターの下限(dB)。上限は0 dB(これ以上の音は録音できない)
+const STORE_KEY = 'steelTimer.settings.v1';
 
-const MODE_HINT = {
-  multi:  'リセットするまで何発でも計測します。ブザーまでの待ちは2〜4秒のランダムです。',
-  single: '1発だけ計測して終了します。ブザーまでの待ちは2〜4秒のランダムです。',
-  first:  '1発だけ計測して終了します。スタートからブザーまでの時間を指定できます。',
+const MODES = {
+  multi:  { label: '連続',         max: Infinity, hint: 'リセットするまで何発でも計測します。ブザーまでの待ちは2〜4秒のランダムです。' },
+  single: { label: '1発',          max: 1,        hint: '1発だけ計測して終了します。ブザーまでの待ちは2〜4秒のランダムです。' },
+  first:  { label: 'タイマー指定', max: 1,        hint: '1発だけ計測して終了します。スタートからブザーまでの時間を指定できます。' },
 };
+// 数字入力の範囲(dec = 小数点以下の桁数)
+const FIELDS = {
+  th:    { min: -60, max: 0,    dec: 1 },
+  dead:  { min: 20,  max: 2000, dec: 0 },
+  delay: { min: 0.5, max: 60,   dec: 1 },
+};
+const settings = { mode: 'multi', th: -10, dead: 200, delay: 3 };
 
 const $ = (id) => document.getElementById(id);
+const bars = document.querySelectorAll('.bar');
+const thLines = document.querySelectorAll('.thLine');
 
-let ctx = null, stream = null, wakeLock = null;
-let mode = 'multi';   // multi | single | first
+// ---- 状態 ----
+let ctx = null, stream = null, node = null, wakeLock = null;
+let micOn = false, micBusy = false, rafId = null;
 let state = 'idle';   // idle | armed | done
 let t0 = 0;           // ブザーが鳴る時刻(AudioContextの時計)
 let started = false;  // ブザー後かどうか
-let shots = [];       // {t: ブザーからの秒数, split: 前の発砲からの秒数}
+let shots = [];       // {t: ブザーからの秒数, split: 前の発砲からの秒数, abs: 発砲の絶対時刻}
 let lastShotTime = 0;
-let framePeak = 0, level = 0;
-let beepNodes = null; // 鳴らす予定のブザー(リセットで止めるために保持)
+let framePeak = 0, level = 0, holdPeak = 0, holdAt = 0;
+let beepNodes = null;
 
-// ---- マイクの音量を測る小さなプログラム(音声専用スレッドで動く) ----
+// ================= 設定の保存・読み込み =================
+function clampField(key, v) {
+  const f = FIELDS[key];
+  return Number(Math.min(f.max, Math.max(f.min, v)).toFixed(f.dec));
+}
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (!s) return;
+    if (MODES[s.mode]) settings.mode = s.mode;
+    for (const k of Object.keys(FIELDS)) {
+      if (Number.isFinite(s[k])) settings[k] = clampField(k, s[k]);
+    }
+  } catch (e) { /* 保存できない環境でも動作には影響なし */ }
+}
+function saveSettings() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch (e) {}
+}
+
+// ================= 設定値の反映 =================
+function refreshFields() {
+  $('th').value = settings.th;
+  $('thNum').value = settings.th.toFixed(1);
+  $('dead').value = settings.dead;
+  $('deadNum').value = settings.dead;
+  $('delay').value = settings.delay;
+  $('delayNum').value = settings.delay.toFixed(1);
+  $('thQuick').textContent = settings.th.toFixed(1) + ' dB';
+  const pos = ((settings.th - DB_MIN) / -DB_MIN * 100) + '%';
+  thLines.forEach((el) => { el.style.left = pos; });
+}
+function setValue(key, v) {
+  if (Number.isFinite(v)) {
+    settings[key] = clampField(key, v);
+    saveSettings();
+  }
+  refreshFields();
+}
+// 入力欄に書きかけの数字があっても確定させる(iPhoneは入力中にボタンを押しても確定されないため)
+function commitInputs() {
+  for (const k of Object.keys(FIELDS)) {
+    const v = parseFloat($(k + 'Num').value);
+    if (Number.isFinite(v)) settings[k] = clampField(k, v);
+  }
+  saveSettings();
+  refreshFields();
+}
+function setMode(m) {
+  settings.mode = m;
+  saveSettings();
+  document.querySelectorAll('#modes button').forEach((b) => {
+    b.classList.toggle('active', b.dataset.mode === m);
+  });
+  $('modeHint').textContent = MODES[m].hint;
+  $('field-delay').hidden = m !== 'first';
+  $('runMode').textContent = MODES[m].label;
+}
+
+// ================= マイク =================
+// マイクの音量を測る小さなプログラム(音声専用スレッドで動く)
 const workletCode = `
 class PeakProcessor extends AudioWorkletProcessor {
   process(inputs) {
@@ -133,13 +362,13 @@ class PeakProcessor extends AudioWorkletProcessor {
 registerProcessor('peak-processor', PeakProcessor);
 `;
 
-function setStatus(text) { $('status').textContent = text; }
+function showMsg(text) { $('setupMsg').textContent = text || ''; }
 
-// 1回の計測で何発まで記録するか(連続モードは無制限)
-function maxShots() { return mode === 'multi' ? Infinity : 1; }
-
-// ---- マイク開始 ----
 async function startMic() {
+  if (micOn) return true;
+  if (micBusy) return false;
+  micBusy = true;
+  showMsg('');
   // ユーザーのタップ直後に同期的に作る(iPhoneの制限対策)
   ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   try {
@@ -152,71 +381,126 @@ async function startMic() {
     });
     await ctx.resume();
     const url = URL.createObjectURL(new Blob([workletCode], { type: 'application/javascript' }));
-    await ctx.audioWorklet.addModule(url);
+    try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
 
     const src = ctx.createMediaStreamSource(stream);
-    const node = new AudioWorkletNode(ctx, 'peak-processor');
+    node = new AudioWorkletNode(ctx, 'peak-processor');
     node.port.onmessage = (e) => onBlock(e.data.peak, e.data.time);
-
     const mute = ctx.createGain();   // 無音で出力につなぐ(処理を止めないため)
     mute.gain.value = 0;
     src.connect(node);
     node.connect(mute);
     mute.connect(ctx.destination);
 
+    // 電話の着信などでマイクが切れた場合
+    stream.getAudioTracks()[0].addEventListener('ended', () => {
+      if (micOn) stopMic('マイクが切断されました。もう一度「マイク開始」を押してください。');
+    });
+
+    micOn = true;
     lockScreen();
-    $('micBtn').disabled = true;
-    $('goBtn').disabled = false;
-    setStatus('準備OK。音量メーターを確認してスタート');
-    requestAnimationFrame(draw);
+    if (!rafId) rafId = requestAnimationFrame(draw);
+    updateMicUI();
+    return true;
   } catch (err) {
-    setStatus('マイクが使えません: ' + err.message);
+    await releaseAudio();
+    showMsg('マイクが使えません(' + (err.message || err.name) + ')。Safariの設定でマイクを許可してください。');
+    return false;
+  } finally {
+    micBusy = false;
   }
 }
 
-// ---- 画面を点灯したままにする ----
+async function releaseAudio() {
+  if (node) {
+    node.port.onmessage = null;
+    try { node.disconnect(); } catch (e) {}
+    node = null;
+  }
+  if (stream) {
+    stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+  }
+  if (wakeLock) {
+    try { await wakeLock.release(); } catch (e) {}
+    wakeLock = null;
+  }
+  if (ctx) {
+    try { await ctx.close(); } catch (e) {}
+    ctx = null;
+  }
+}
+
+async function stopMic(message) {
+  micOn = false;
+  cancelBeep();
+  state = 'idle';
+  started = false;
+  shots = [];
+  lastShotTime = 0;
+  await releaseAudio();
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  framePeak = 0; level = 0; holdPeak = 0;
+  paintMeters(0);
+  $('peakText').textContent = '--';
+  renderShots();
+  resetRound();
+  updateMicUI();
+  showScreen('setup');
+  showMsg(message || '');
+}
+
+function updateMicUI() {
+  const p = $('micState');
+  p.textContent = micOn ? '動作中' : '停止中';
+  p.classList.toggle('ok', micOn);
+  $('micStart').disabled = micOn;
+  $('micStop').disabled = !micOn;
+}
+
+// 画面を点灯したままにする
 async function lockScreen() {
   try {
     if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
   } catch (e) { /* 失敗しても動作には影響なし */ }
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && ctx) {
+  if (document.visibilityState === 'visible' && micOn && ctx) {
     ctx.resume();
     lockScreen();
   }
 });
 
-// ---- 音量ブロックごとの処理(約3msごとに呼ばれる) ----
+// ================= 発砲の検知(約3msごとに呼ばれる) =================
 function onBlock(peak, time) {
   if (peak > framePeak) framePeak = peak;
   if (state !== 'armed') return;
 
   if (!started && time >= t0) {
     started = true;
-    setStatus(mode === 'multi' ? 'GO! 計測中(リセットで終了)' : 'GO!');
+    setStatus(settings.mode === 'multi' ? 'GO! 計測中' : 'GO!', 'go');
   }
   if (time < t0 + IGNORE_AFTER_BEEP) return;   // ブザー音は無視
 
-  const threshold = Math.pow(10, Number($('th').value) / 20);  // dB → 音量の大きさ
-  const dead = Number($('dead').value) / 1000;
+  const threshold = Math.pow(10, settings.th / 20);   // dB → 音量の大きさ
+  const dead = settings.dead / 1000;
   if (peak < threshold) return;
-  if (shots.length > 0 && time - lastShotTime < dead) return;  // 的に当たる音などを無視
+  if (shots.length > 0 && time - lastShotTime < dead) return;   // 的に当たる音などを無視
 
   const t = time - t0;
   const split = shots.length > 0 ? time - lastShotTime : t;
-  shots.push({ t, split });
+  shots.push({ t, split, abs: time });
   lastShotTime = time;
   renderShots();
 
-  if (shots.length >= maxShots()) {
+  if (shots.length >= MODES[settings.mode].max) {
     state = 'done';
-    setStatus('終了!');
-    $('goBtn').disabled = false;
+    setStatus('終了!', 'done');
+    updateRunUI();
   }
 }
 
-// ---- ブザー ----
+// ================= ブザー =================
 function beepAt(when) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -230,7 +514,6 @@ function beepAt(when) {
   osc.stop(when + BEEP_LEN + 0.05);
   beepNodes = { osc, gain };
 }
-
 // 鳴らす予定のブザーを取り消す(待ち時間中にリセットしたとき用)
 function cancelBeep() {
   if (!beepNodes) return;
@@ -242,60 +525,81 @@ function cancelBeep() {
   beepNodes = null;
 }
 
-// ---- スタート ----
+// ================= 計測の操作 =================
 function startRound() {
-  if (!ctx) return;
+  if (!micOn || !ctx || state === 'armed') return;
   ctx.resume();
   cancelBeep();
   shots = [];
   started = false;
+  lastShotTime = 0;
   renderShots();
   state = 'armed';
-  const delay = mode === 'first'
-    ? Number($('delay').value)        // タイマー指定: 指定した秒数
+  const delay = settings.mode === 'first'
+    ? settings.delay                  // タイマー指定: 指定した秒数
     : 2 + Math.random() * 2;          // それ以外: 2〜4秒のランダム
   t0 = ctx.currentTime + delay;
   beepAt(t0);
-  setStatus('Standby…');
-  $('goBtn').disabled = true;
+  setStatus('Standby…', 'wait');
+  updateRunUI();
 }
 
-function reset() {
+function resetRound() {
   cancelBeep();
   state = 'idle';
-  shots = [];
   started = false;
+  shots = [];
+  lastShotTime = 0;
   renderShots();
-  if (ctx) {
-    setStatus('準備OK。音量メーターを確認してスタート');
-    $('goBtn').disabled = false;
+  setStatus(micOn ? 'スタートを押してください' : 'マイクが停止しています', '');
+  updateRunUI();
+}
+
+// 誤検知した直前の1発を取り消す
+function undoShot() {
+  if (!shots.length) return;
+  shots.pop();
+  lastShotTime = shots.length ? shots[shots.length - 1].abs : 0;
+  if (state === 'done') {            // 1発モードは取り消すと計測を再開する
+    state = 'armed';
+    setStatus('GO!', 'go');
   }
+  renderShots();
+  updateRunUI();
 }
 
-// ---- モード切り替え ----
-function setMode(newMode) {
-  mode = newMode;
-  document.querySelectorAll('.mode').forEach((b) => {
-    b.classList.toggle('active', b.dataset.mode === newMode);
-  });
-  $('modeHint').textContent = MODE_HINT[newMode];
-  $('delayRow').hidden = newMode !== 'first';
-  reset();
+// ================= 画面表示 =================
+function showScreen(name) {
+  $('setup').hidden = name !== 'setup';
+  $('run').hidden = name !== 'run';
+  window.scrollTo(0, 0);
 }
-
-// ---- 表示 ----
+function setStatus(text, cls) {
+  const el = $('status');
+  el.textContent = text;
+  el.className = cls || '';
+}
+function updateRunUI() {
+  $('goBtn').disabled = !micOn || state === 'armed';
+  $('undo').disabled = shots.length === 0;
+}
 function fmt(x) { return x.toFixed(2); }
 
 function renderShots() {
-  const total = shots.length ? shots[shots.length - 1].t : 0;
-  $('total').innerHTML = fmt(total) + '<small> s</small>';
-  $('count').textContent = shots.length + '発';
+  const last = shots.length ? shots[shots.length - 1] : null;
+  $('total').innerHTML = fmt(last ? last.t : 0) + '<small> s</small>';
+  const splits = shots.slice(1).map((s) => s.split);
+  $('sCount').textContent = shots.length;
+  $('sFirst').textContent = shots.length ? fmt(shots[0].t) : '--';
+  $('sBest').textContent = splits.length ? fmt(Math.min(...splits)) : '--';
+  $('sAvg').textContent = splits.length ? fmt(splits.reduce((a, b) => a + b, 0) / splits.length) : '--';
   let html = '';
   for (let i = shots.length - 1; i >= 0; i--) {   // 新しい発砲が上に来る
     const s = shots[i];
     html += `<li><span class="n">#${i + 1}</span><span class="t">${fmt(s.t)}</span><span class="s">+${fmt(s.split)}</span></li>`;
   }
   $('list').innerHTML = html;
+  updateRunUI();
 }
 
 // 音の大きさ(0〜1)を、メーターの位置(0〜100%)に変換する(dB目盛り)
@@ -303,35 +607,63 @@ function toPct(amp) {
   const db = 20 * Math.log10(Math.max(amp, 1e-6));
   return Math.min(Math.max((db - DB_MIN) / -DB_MIN, 0), 1) * 100;
 }
-
-function draw() {
-  level = Math.max(framePeak, level * 0.9);
+function paintMeters(l) {
+  const pct = toPct(l) + '%';
+  const hit = l >= Math.pow(10, settings.th / 20);
+  bars.forEach((b) => {
+    b.style.width = pct;
+    b.classList.toggle('hit', hit);
+  });
+}
+function draw(now) {
+  const p = framePeak;
   framePeak = 0;
-  $('bar').style.width = toPct(level) + '%';
-  requestAnimationFrame(draw);
+  level = Math.max(p, level * 0.9);
+  // 最大音量は5秒間表示したままにする(撃ったあとに読むため)
+  if (p >= holdPeak || now - holdAt > 5000) { holdPeak = p; holdAt = now; }
+  paintMeters(level);
+  $('peakText').textContent = holdPeak > 0.001 ? (20 * Math.log10(holdPeak)).toFixed(1) + ' dB' : '--';
+  rafId = requestAnimationFrame(draw);
 }
 
-// ---- スライダー ----
-function syncSliders() {
-  const th = Number($('th').value);
-  $('thOut').textContent = th + ' dB';
-  $('deadOut').textContent = $('dead').value;
-  $('delayOut').textContent = Number($('delay').value).toFixed(1);
-  $('thLine').style.left = ((th - DB_MIN) / -DB_MIN * 100) + '%';
-}
-$('th').addEventListener('input', syncSliders);
-$('dead').addEventListener('input', syncSliders);
-$('delay').addEventListener('input', syncSliders);
-
-document.querySelectorAll('.mode').forEach((b) => {
+// ================= ボタンなどの接続 =================
+document.querySelectorAll('#modes button').forEach((b) => {
   b.addEventListener('click', () => setMode(b.dataset.mode));
 });
-$('micBtn').addEventListener('click', startMic);
-$('goBtn').addEventListener('click', startRound);
-$('resetBtn').addEventListener('click', reset);
+for (const k of Object.keys(FIELDS)) {
+  $(k).addEventListener('input', (e) => setValue(k, Number(e.target.value)));
+  $(k + 'Num').addEventListener('change', (e) => setValue(k, parseFloat(e.target.value)));
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.step');
+  if (!b) return;
+  commitInputs();
+  setValue(b.dataset.key, settings[b.dataset.key] + Number(b.dataset.d));
+});
 
-syncSliders();
-setMode('multi');
+$('micStart').addEventListener('click', startMic);
+$('micStop').addEventListener('click', () => stopMic());
+$('toRun').addEventListener('click', async () => {
+  commitInputs();
+  if (!micOn) {
+    const ok = await startMic();   // マイクが止まっていれば、ここで開始する
+    if (!ok) return;
+  }
+  resetRound();
+  showScreen('run');
+});
+$('back').addEventListener('click', () => { resetRound(); showScreen('setup'); });
+$('goBtn').addEventListener('click', startRound);
+$('resetBtn').addEventListener('click', resetRound);
+$('undo').addEventListener('click', undoShot);
+
+// ---- 起動時 ----
+loadSettings();
+setMode(settings.mode);
+refreshFields();
+renderShots();
+updateMicUI();
+resetRound();
 </script>
 </body>
 </html>
