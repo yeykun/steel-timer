@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Steel Timer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" media="print" onload="this.media='all'">
 <style>
   :root {
     color-scheme: dark;
@@ -230,6 +233,113 @@
     font-size: 14px; z-index: 60; max-width: 90%; text-align: center; pointer-events: none;
     box-shadow: 0 4px 16px rgba(0,0,0,.5);
   }
+
+  /* ===== 経過時間(標準デザイン) ===== */
+  .elapsed-row { display: flex; align-items: baseline; gap: 8px; margin: -2px 0 10px; font-variant-numeric: tabular-nums; }
+  .elapsed-row b { font-size: 36px; color: var(--warn); }
+  .elapsed-row small { color: var(--sub); }
+
+  /* ===== ペナルティ入力 ===== */
+  .pen-box { margin-top: 14px; padding: 12px; background: #151515; border: 1px solid var(--line); border-radius: 12px; }
+  .pen-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 14px; }
+  .pen-row small { color: var(--sub); }
+  .pen-ctl { display: flex; align-items: center; gap: 8px; }
+  .pen-ctl b { min-width: 28px; text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .pstep { width: 44px; padding: 8px 0; font-size: 20px; }
+  .pchk { min-width: 96px; padding: 9px 12px; font-size: 14px; background: #262626; }
+  .pchk.on { background: var(--bad); color: #fff; }
+  .pen-sum { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--sub); }
+  .pen-sum b { font-size: 30px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .pen-hint { font-size: 12px; color: var(--warn); margin: 6px 0 0; min-height: 16px; }
+  .pen-set { display: flex; gap: 8px; }
+  .pen-set label { flex: 1; font-size: 12px; color: #bbb; }
+  .pen-set input {
+    display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 18px; font-weight: 700;
+    text-align: center; color: var(--text); background: var(--field);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 4px;
+  }
+  .sheet td.run { position: relative; }
+  .sheet td.run.pen::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
+
+  /* ===== ショットタイマー風デザイン ===== */
+  :root { --seg-on: #39ff6a; --seg-off: #0b2314; --dot: "DotGothic16", ui-monospace, "SF Mono", Menlo, "Hiragino Sans", monospace; }
+  body[data-led=red]   { --seg-on: #ff3b30; --seg-off: #2a0e0c; }
+  body[data-led=green] { --seg-on: #39ff6a; --seg-off: #0b2314; }
+  body[data-led=amber] { --seg-on: #ffb000; --seg-off: #2b1f00; }
+
+  .v-shot { display: none; }
+  body[data-theme=shot] .v-shot { display: block; }
+  body[data-theme=shot] .v-std, body[data-theme=shot] .std-only { display: none !important; }
+
+  .sevenseg { position: relative; }
+  .sevenseg svg { display: block; width: 100%; height: auto; }
+  .sevenseg .live { position: absolute; left: 0; top: 0; height: 100%; filter: drop-shadow(0 0 3px var(--seg-on)); }
+  .sevenseg .ghost { opacity: .45; }
+  .sevenseg .ghost .sg { fill: var(--seg-off); }
+  .sevenseg .live .sg { fill: var(--seg-on); opacity: 0; }
+  .sevenseg .live .sg.on { opacity: 1; }
+
+  /* 計測画面全体(ショットタイマー風) */
+  body[data-theme=shot] #run { padding: 0 0 max(env(safe-area-inset-bottom), 14px); background: #444; }
+  .st-title {
+    background: #3355aa; color: #fff; font-weight: 700; font-size: 21px;
+    padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+  }
+  .st-tabs { display: flex; background: #dcdcdc; }
+  .st-tabs button { flex: 1; border-radius: 0; background: transparent; color: #555; padding: 11px 0; font-size: 15px; letter-spacing: .06em; }
+  .st-tabs button.on { background: #5a8fc0; color: #fff; }
+  body[data-theme=shot] #runTarget { margin: 0; padding: 10px 14px 0; }
+  body[data-theme=shot] #runTarget select { background: #333; border-color: #222; color: var(--seg-on); font-family: var(--dot); }
+  body[data-theme=shot] #runTarget .hint { color: #aaa; }
+
+  .st-lcd { background: #444; padding: 10px 14px 8px; }
+  .st-lcd.prev { border-radius: 10px; margin-top: 12px; padding: 14px 36px; }
+  .st-time { display: flex; align-items: flex-end; gap: 8px; }
+  .st-no { font-family: var(--dot); color: var(--seg-on); font-size: 15px; min-width: 46px; padding-bottom: 8px; }
+  .st-time .sevenseg { flex: 1; min-width: 0; }
+  .st-lines { font-family: var(--dot); color: var(--seg-on); font-size: 15px; line-height: 1.45; margin: 10px 0 8px; }
+  #lnLog { white-space: pre; height: 4.35em; overflow: hidden; opacity: .85; }
+  .meter.strip { height: 14px; border-radius: 3px; background: repeating-linear-gradient(90deg, #3a3a3a 0 6px, transparent 6px 9px), #2e2e2e; }
+  .meter.strip .bar { background: repeating-linear-gradient(90deg, var(--seg-on) 0 6px, transparent 6px 9px); }
+  .meter.strip .bar.hit { background: repeating-linear-gradient(90deg, #ffb74d 0 6px, transparent 6px 9px); }
+  @keyframes stflash { 0% { background: #6a6a6a; } 100% { background: #444; } }
+  .st-body.flash .st-lcd { animation: stflash .35s ease-out; }
+
+  .st-panel { margin: 8px 12px 0; background: #5252e8; border-radius: 18px; padding: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .st-conn { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .led { width: 18px; height: 18px; border-radius: 50%; flex: none; background: #ff2a2a; box-shadow: inset 0 -2px 3px rgba(0,0,0,.35), 0 0 8px #ff2a2a88; }
+  .led.ready { background: #3ddc4a; box-shadow: inset 0 -2px 3px rgba(0,0,0,.35), 0 0 8px #3ddc4a88; }
+  .led.wait  { background: #ffb000; box-shadow: inset 0 -2px 3px rgba(0,0,0,.35), 0 0 10px #ffb000; }
+  .led.go    { background: #7dff9a; box-shadow: inset 0 -2px 3px rgba(0,0,0,.2), 0 0 14px #7dff9a; }
+  .led.done  { background: #fff; box-shadow: inset 0 -2px 3px rgba(0,0,0,.25), 0 0 10px #ffffffaa; }
+  button.st-mic { background: #aaa; color: #fff; border-radius: 99px; padding: 8px 22px; font-size: 15px; letter-spacing: .08em; }
+  .st-ctl { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+  .st-updown { display: flex; flex-direction: column; gap: 14px; }
+  button.round { width: 66px; height: 66px; border-radius: 50%; padding: 0; background: #dcdcdc; color: #444; font-size: 26px; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  button.round:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  button.st-go {
+    width: 150px; height: 150px; border-radius: 50%; padding: 0; font-size: 26px; letter-spacing: .06em;
+    background: radial-gradient(circle at 50% 35%, #3be03b, #1fbf1f 70%); color: #fff;
+    box-shadow: 0 6px 0 #0d6b0d, inset 0 2px 0 rgba(255,255,255,.35);
+  }
+  button.st-go:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #0d6b0d, inset 0 2px 0 rgba(255,255,255,.35); }
+  .st-sub { display: flex; gap: 8px; margin-top: 16px; }
+  .st-sub button { flex: 1; background: rgba(255,255,255,.22); color: #fff; padding: 12px 4px; font-size: 14px; letter-spacing: .06em; }
+  .st-sub button#sRec { background: #f0a020; color: #2a1700; }
+  @media (max-height: 760px) {
+    .st-title { font-size: 18px; padding-bottom: 8px; }
+    .st-tabs button { padding: 8px 0; }
+    .st-lines { font-size: 13px; margin: 6px 0; }
+    .st-no { font-size: 13px; }
+    #lnLog { height: 3.9em; }
+    .st-panel { padding: 10px 12px; margin-top: 4px; }
+    .st-conn { margin-bottom: 6px; }
+    button.round { width: 54px; height: 54px; font-size: 22px; }
+    .st-updown { gap: 10px; }
+    button.st-go { width: 118px; height: 118px; font-size: 22px; }
+    .st-sub { margin-top: 10px; }
+    .st-sub button { padding: 9px 4px; }
+  }
 </style>
 </head>
 <body>
@@ -274,6 +384,24 @@
       <span class="sub">-60 〜 0 dB</span>
     </div>
     <p class="hint">緑 = 今の音量 / 赤線 = しきい値(緑が赤線を超えると発砲と判定)。撃ったあとの「直近の最大音量」を見て、しきい値を決めてください。</p>
+  </section>
+
+  <section class="card">
+    <h2>計測画面のデザイン</h2>
+    <div class="seg" id="themes">
+      <button data-theme="std">標準</button>
+      <button data-theme="shot">ショットタイマー風</button>
+    </div>
+    <div id="themeExtra" hidden>
+      <label class="lbl">表示の色</label>
+      <div class="seg" id="leds">
+        <button data-led="red">赤</button>
+        <button data-led="green">緑</button>
+        <button data-led="amber">橙</button>
+      </div>
+      <div class="st-lcd prev"><div id="segPrev"></div></div>
+    </div>
+    <p class="hint">「ショットタイマー風」は、実物のショットタイマーのように、大きな7セグメントの数字とドット文字で表示します。計測画面だけが変わります。</p>
   </section>
 
   <section class="card">
@@ -344,7 +472,7 @@
     </div>
     <div class="sheet-prof sub" id="sheetProf"></div>
     <div class="tbl-wrap"><table class="sheet" id="sheetTbl"></table></div>
-    <p class="hint">タイムの欄をタップすると、入力・修正できます。種目名をタップすると、その種目で計測を始められます。取り消し線の欄は、合計に入らない回(悪かった回)です。黒い欄はその種目の計測回数を超える部分です。</p>
+    <p class="hint">タイムの欄をタップすると、入力・修正できます。種目名をタップすると、その種目で計測を始められます。取り消し線の欄は、合計に入らない回(悪かった回)です。オレンジの点はペナルティが入っている記録です。黒い欄はその種目の計測回数を超える部分です。</p>
     <button id="sheetCopy" class="small wide" style="margin-top:10px">表をコピー(スプレッドシートなどに貼り付け)</button>
   </div>
 </main>
@@ -366,6 +494,15 @@
     <p class="hint" id="profInfo"></p>
   </section>
 
+  <section class="card">
+    <h2>ペナルティ(秒)</h2>
+    <div class="pen-set">
+      <label>未命中プレート 1枚ごと<input id="penMiss" type="number" inputmode="decimal" step="0.5" min="0" max="99"></label>
+      <label>打ち切れなかった(DNF)<input id="penDnf" type="number" inputmode="decimal" step="0.5" min="0" max="99"></label>
+    </div>
+    <p class="hint">記録するとき、プレートに当たらないまま終わった枚数ぶん「未命中」の秒数が足されます。それ以外の理由で打ち切れなかったときは、DNFの秒数が足されます。変更しても、すでに記録したタイムは変わりません。</p>
+  </section>
+
   <div id="stageList"></div>
   <button id="addStage" class="small wide" style="margin-bottom:12px">＋ 種目を追加</button>
   <p class="hint" style="margin-top:0">「計測回数」= 1つの種目で何回撃つか / 「採用数」= そのうち良いタイム(短い順)を何回分合計するか / 「弾数」= 1回に撃つ弾の数(この数に達すると記録の確認が自動で出ます)</p>
@@ -383,38 +520,90 @@
 
 <!-- ================= 計測画面 ================= -->
 <main id="run" class="screen" hidden>
-  <header class="run-top">
+  <header class="run-top std-only">
     <button id="back" class="small">← 設定</button>
     <span id="runMode" class="pill"></span>
     <span id="runMic" class="pill ok">マイクON</span>
   </header>
+
+  <div class="v-shot" id="shotTop">
+    <div class="st-title">Steel Timer</div>
+    <div class="st-tabs">
+      <button type="button" class="on">TIMER</button>
+      <button type="button" id="sTabSheet">SCORE</button>
+      <button type="button" id="sTabProf">CONFIG</button>
+    </div>
+  </div>
 
   <div id="runTarget" class="run-target" hidden>
     <select id="runStage"></select>
     <div id="runSheet" class="hint"></div>
   </div>
 
-  <div id="status"></div>
-  <div id="total">0.00<small> s</small></div>
+  <div id="status" class="std-only"></div>
 
-  <div class="stats">
-    <div><span>発数</span><b id="sCount">0</b></div>
-    <div><span>初弾</span><b id="sFirst">--</b></div>
-    <div><span>ベスト</span><b id="sBest">--</b></div>
-    <div><span>平均</span><b id="sAvg">--</b></div>
+  <!-- 標準デザインの表示 -->
+  <div class="v-std">
+    <div id="total">0.00<small> s</small></div>
+    <div class="elapsed-row"><span class="sub">経過</span><b id="elapsed">0.00</b><small> s</small></div>
+
+    <div class="stats">
+      <div><span>発数</span><b id="sCount">0</b></div>
+      <div><span>初弾</span><b id="sFirst">--</b></div>
+      <div><span>ベスト</span><b id="sBest">--</b></div>
+      <div><span>平均</span><b id="sAvg">--</b></div>
+    </div>
   </div>
 
-  <div class="meter"><div class="bar"></div><div class="thLine"></div></div>
-  <div class="quick">
+  <!-- ショットタイマー風の表示 -->
+  <div class="v-shot st-body" id="lcd2">
+    <div class="st-lcd">
+      <div class="st-time">
+        <span class="st-no" id="lcdNo">#000</span>
+        <div id="segMain"></div>
+      </div>
+      <div class="st-lines">
+        <div id="lnMode"></div>
+        <div id="lnState"></div>
+        <div id="lnStage"></div>
+        <div id="lnElapsed"></div>
+        <div id="lnLog"></div>
+        <div id="lnTh"></div>
+      </div>
+      <div class="meter strip"><div class="bar"></div><div class="thLine"></div></div>
+    </div>
+
+    <div class="st-panel">
+      <div class="st-conn">
+        <i class="led" id="sLed"></i>
+        <button type="button" id="sMic" class="st-mic">MIC ON</button>
+      </div>
+      <div class="st-ctl">
+        <div class="st-updown">
+          <button type="button" id="sUp" class="step round" data-key="th" data-d="0.5" aria-label="しきい値を上げる">▲</button>
+          <button type="button" id="sDown" class="step round" data-key="th" data-d="-0.5" aria-label="しきい値を下げる">▼</button>
+        </div>
+        <button type="button" id="sGo" class="st-go">START</button>
+      </div>
+      <div class="st-sub">
+        <button type="button" id="sUndo">UNDO</button>
+        <button type="button" id="sReset">RESET</button>
+        <button type="button" id="sRec" hidden>REC</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="meter std-only"><div class="bar"></div><div class="thLine"></div></div>
+  <div class="quick std-only">
     <span class="sub">感度</span>
     <button type="button" class="step" data-key="th" data-d="-0.5" aria-label="下げる">−</button>
     <b id="thQuick">-10.0 dB</b>
     <button type="button" class="step" data-key="th" data-d="0.5" aria-label="上げる">+</button>
   </div>
 
-  <ol id="list"></ol>
+  <ol id="list" class="std-only"></ol>
 
-  <div class="actions">
+  <div class="actions std-only">
     <div class="actions-sub">
       <button id="undo" class="small" disabled>直前の1発を削除</button>
     </div>
@@ -453,7 +642,9 @@ const FIELDS = {
   dead:  { min: 20,  max: 2000, dec: 0 },
   delay: { min: 0.5, max: 60,   dec: 1 },
 };
-const settings = { mode: 'multi', th: -10, dead: 200, delay: 3, autoPrompt: true };
+const THEMES = ['std', 'shot'];
+const LEDS = ['red', 'green', 'amber'];
+const settings = { mode: 'multi', th: -10, dead: 200, delay: 3, autoPrompt: true, theme: 'std', led: 'green', ledSet: false };
 
 const $ = (id) => document.getElementById(id);
 const bars = document.querySelectorAll('.bar');
@@ -474,6 +665,8 @@ let framePeak = 0, level = 0, holdPeak = 0, holdAt = 0;
 let beepNodes = null;
 let store = null;     // 記録データ(競技プロファイル・シート)
 let storageWarned = false;
+let elapsedFrozen = 0;    // 計測が止まったときの経過秒数
+let lastElapsedTxt = '';
 
 // ================= 小さな道具 =================
 let toastTimer = null;
@@ -536,6 +729,8 @@ function applySettings(s) {
     if (Number.isFinite(s[k])) settings[k] = clampField(k, s[k]);
   }
   if (typeof s.autoPrompt === 'boolean') settings.autoPrompt = s.autoPrompt;
+  if (THEMES.includes(s.theme)) settings.theme = s.theme;
+  if (LEDS.includes(s.led) && s.ledSet === true) { settings.led = s.led; settings.ledSet = true; }   // 自分で選んだ色だけ引き継ぐ
 }
 function loadSettings() {
   try { applySettings(JSON.parse(localStorage.getItem(STORE_KEY) || 'null')); } catch (e) { /* 保存できない環境でも動作には影響なし */ }
@@ -550,6 +745,8 @@ function steelProfile() {
   return {
     id: uid(),
     name: 'スティールチャレンジ',
+    penMiss: 3,
+    penDnf: 30,
     stages: [
       st('FG', 'ファイブ・トゥ・ゴー', 5, 4),
       st('AC', 'アクセラレーター', 5, 4),
@@ -574,6 +771,10 @@ function selStage() {
   if (!sh) return null;
   return profileOf(sh).stages.find((s) => s.id === store.sel.stageId) || null;
 }
+function penNum(v, def) {
+  const n = (v === null || v === '' || v === undefined) ? NaN : Number(v);
+  return Number.isFinite(n) ? Math.min(99, Math.max(0, Math.round(n * 100) / 100)) : def;
+}
 function fixStage(st) {
   st.runs = clampInt(st.runs, 1, 20, 5);
   st.counted = clampInt(st.counted, 1, st.runs, Math.min(4, st.runs));
@@ -583,6 +784,8 @@ function normalizeStore() {
   store.profiles.forEach((p) => {
     if (!p.id) p.id = uid();
     p.name = String(p.name == null ? '' : p.name);
+    p.penMiss = penNum(p.penMiss, 3);
+    p.penDnf = penNum(p.penDnf, 30);
     if (!Array.isArray(p.stages) || !p.stages.length) p.stages = [{ id: uid(), short: 'S1', name: '種目1', runs: 5, counted: 4, shots: 5 }];
     p.stages.forEach((st) => {
       if (!st.id) st.id = uid();
@@ -595,6 +798,7 @@ function normalizeStore() {
   store.sheets.forEach((sh) => {
     if (!profIds.has(sh.profileId)) sh.profileId = store.profiles[0].id;
     if (!sh.results || typeof sh.results !== 'object') sh.results = {};
+    if (!sh.pens || typeof sh.pens !== 'object') sh.pens = {};
     sh.name = String(sh.name == null ? '' : sh.name);
   });
   if (!sheetById(store.sel.sheetId)) store.sel.sheetId = null;
@@ -633,12 +837,27 @@ function getRuns(sh, st) {
   for (let i = 0; i < st.runs; i++) out.push(Number.isFinite(a[i]) ? a[i] : null);
   return out;
 }
-function setRun(sh, st, i, t) {
+// pen = { base: 計測タイム, miss: 未命中の枚数, dnf: 打ち切れず } (ペナルティがなければ省略)。tは最終タイム(ペナルティ込み)
+function setRun(sh, st, i, t, pen) {
   const a = Array.isArray(sh.results[st.id]) ? sh.results[st.id].slice() : [];
   while (a.length < st.runs) a.push(null);
   a[i] = t;
   sh.results[st.id] = a;
+  const pa = Array.isArray(sh.pens[st.id]) ? sh.pens[st.id].slice() : [];
+  while (pa.length < st.runs) pa.push(null);
+  pa[i] = (t !== null && pen && (pen.miss > 0 || pen.dnf)) ? { base: pen.base, miss: pen.miss, dnf: !!pen.dnf } : null;
+  sh.pens[st.id] = pa;
   saveStore();
+}
+function getPen(sh, st, i) {
+  const a = sh.pens && sh.pens[st.id];
+  const p = Array.isArray(a) ? a[i] : null;
+  return p && Number.isFinite(p.base) ? p : null;
+}
+// ペナルティ込みの最終タイム(センチ秒で計算して誤差を防ぐ)
+function finalTime(base, miss, dnf, prof) {
+  const c = Math.round(base * 100) + miss * Math.round(prof.penMiss * 100) + (dnf ? Math.round(prof.penDnf * 100) : 0);
+  return c / 100;
 }
 function nextSlot(sh, st) { return getRuns(sh, st).findIndex((v) => v === null); }   // 空きがなければ -1
 
@@ -663,6 +882,7 @@ function refreshFields() {
   $('delay').value = settings.delay;
   $('delayNum').value = settings.delay.toFixed(1);
   $('thQuick').textContent = settings.th.toFixed(1) + ' dB';
+  paintShotLines();
   $('autoPrompt').checked = settings.autoPrompt;
   const pos = ((settings.th - DB_MIN) / -DB_MIN * 100) + '%';
   thLines.forEach((el) => { el.style.left = pos; });
@@ -811,6 +1031,7 @@ function updateMicUI() {
   p.classList.toggle('ok', micOn);
   $('micStart').disabled = micOn;
   $('micStop').disabled = !micOn;
+  paintShotState();
 }
 
 // 画面を点灯したままにする
@@ -847,8 +1068,10 @@ function onBlock(peak, time) {
   shots.push({ t, split, abs: time });
   lastShotTime = time;
   renderShots();
+  flashLcd();
 
   if (shots.length >= MODES[settings.mode].max) {
+    elapsedFrozen = t;
     state = 'done';
     setStatus('終了!', 'done');
     updateRunUI();
@@ -909,6 +1132,7 @@ function resetRound() {
   lastShotTime = 0;
   renderShots();
   setStatus(micOn ? 'スタートを押してください' : 'マイクが停止しています', '');
+  updateElapsed();
   updateRunUI();
 }
 
@@ -930,11 +1154,51 @@ function recordingActive() {
   return !!(selSheet() && selStage() && settings.mode === 'multi');
 }
 
+// ペナルティ入力欄(記録の確認・シートの修正で共通)
+function penaltyHTML(prof) {
+  return `<div class="pen-box">
+    <div class="pen-row"><span>未命中のプレート <small>(1枚 +${prof.penMiss}秒)</small></span>
+      <span class="pen-ctl"><button type="button" class="pstep" data-p="miss" data-d="-1" aria-label="減らす">−</button><b id="pnMiss">0</b><button type="button" class="pstep" data-p="miss" data-d="1" aria-label="増やす">+</button></span></div>
+    <div class="pen-row"><span>打ち切れなかった <small>(+${prof.penDnf}秒)</small></span>
+      <button type="button" id="pnDnf" class="pchk">なし</button></div>
+    <div class="pen-sum"><span>記録されるタイム</span><b id="pnSum">--</b></div>
+    <div class="pen-hint" id="pnHint"></div>
+  </div>`;
+}
+// 入力欄と部品をつなぐ。get() は {base, miss, dnf, total} を返す(タイムが読めないときは null)
+function wirePenalty(box, prof, st, timeEl, init) {
+  let miss = init ? init.miss : 0, dnf = init ? !!init.dnf : false;
+  const missEl = box.querySelector('#pnMiss'), dnfEl = box.querySelector('#pnDnf'), sumEl = box.querySelector('#pnSum');
+  const get = () => {
+    const base = parseTime(timeEl.value);
+    return base === null ? null : { base, miss, dnf, total: finalTime(base, miss, dnf, prof) };
+  };
+  const update = () => {
+    missEl.textContent = miss;
+    dnfEl.textContent = dnf ? 'あり' : 'なし';
+    dnfEl.classList.toggle('on', dnf);
+    const g = get();
+    sumEl.textContent = g ? fmt(g.total) + ' 秒' : '--';
+  };
+  box.querySelectorAll('.pstep').forEach((b) => b.addEventListener('click', () => {
+    miss = Math.min(st.shots, Math.max(0, miss + Number(b.dataset.d)));
+    update();
+  }));
+  dnfEl.addEventListener('click', () => { dnf = !dnf; update(); });
+  timeEl.addEventListener('input', update);
+  update();
+  return { get, update };
+}
+
 function openConfirm() {
   if (!recordingActive() || !shots.length || !$('modal').hidden) return;
-  const sh = selSheet(), st = selStage();
+  const sh = selSheet(), st = selStage(), prof = profileOf(sh);
   const prevState = state;
-  if (state === 'armed') state = 'done';   // 確認中は検知を止める
+  if (state === 'armed') {                 // 確認中は検知と経過時間を止める
+    elapsedFrozen = elapsedValue();
+    state = 'done';
+    setStatus('終了!', 'done');
+  }
   updateRunUI();
 
   const last = shots[shots.length - 1];
@@ -954,9 +1218,10 @@ function openConfirm() {
     <label class="lbl" for="cfSlot">記録する枠</label>
     <select id="cfSlot">${opts}</select>
     <div class="warn" id="cfWarn"></div>
-    <label class="lbl" for="cfTime">タイム(違っていたら直せます)</label>
+    <label class="lbl" for="cfTime">計測タイム(違っていたら直せます)</label>
     <div class="cf-time"><input id="cfTime" type="text" inputmode="decimal" value="${fmt(last.t)}"><span>秒</span></div>
     ${chips}
+    ${penaltyHTML(prof)}
     <div class="btns">
       <button id="cfOk" class="primary big">記録する</button>
       <div class="btns-row">
@@ -974,26 +1239,32 @@ function openConfirm() {
     };
     updateWarn();
     slotEl.addEventListener('change', updateWarn);
+    const pen = wirePenalty(box, prof, st, timeEl, null);
+    if (shots.length < st.shots) {
+      box.querySelector('#pnHint').textContent = `撃った弾は${shots.length}発です(この種目は${st.shots}発)。当たらなかったプレートがあれば「未命中」を足してください。`;
+    }
     box.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
       timeEl.value = c.dataset.t;
       box.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === c));
+      pen.update();
     }));
     box.querySelector('#cfOk').addEventListener('click', () => {
-      const t = parseTime(timeEl.value);
-      if (t === null) { warnEl.textContent = 'タイムは 0.01〜999.99 の数字で入力してください。'; return; }
+      const g = pen.get();
+      if (g === null) { warnEl.textContent = 'タイムは 0.01〜999.99 の数字で入力してください。'; return; }
       const i = Number(slotEl.value);
       const wasComplete = stageStats(sh, st).complete;
-      setRun(sh, st, i, t);
+      setRun(sh, st, i, g.total, g);
       closeModal();
       resetRound();
       renderTarget();
-      toast(`${st.short} ${i + 1}回目 ${fmt(t)} を記録しました`);
+      toast(`${st.short} ${i + 1}回目 ${fmt(g.total)} を記録しました` + (g.total !== g.base ? '(ペナルティ込み)' : ''));
       // 今回の記録で全回がそろったときだけ、完了のお知らせを出す(上書きのときは出さない)
       if (!wasComplete && stageStats(sh, st).complete) openComplete(sh, st);
     });
     box.querySelector('#cfBack').addEventListener('click', () => {
       closeModal();
       state = prevState;           // 計測を続ける
+      if (prevState === 'armed') setStatus('GO! 計測中', 'go');
       updateRunUI();
     });
     box.querySelector('#cfDrop').addEventListener('click', () => {
@@ -1040,6 +1311,118 @@ function openComplete(sh, st) {
   });
 }
 
+// ================= 経過時間(ブザーからの秒数) =================
+function elapsedValue() {
+  if (state === 'armed') return started && ctx ? Math.max(0, ctx.currentTime - t0) : 0;
+  if (state === 'done') return elapsedFrozen;
+  return 0;
+}
+function updateElapsed() {
+  const e = elapsedValue();
+  const s = fmt(e);
+  if (s === lastElapsedTxt) return;
+  lastElapsedTxt = s;
+  $('elapsed').textContent = s;
+  $('lnElapsed').textContent = 'ELAPSED : ' + s.padStart(6, '0');
+}
+
+// ================= 7セグメント表示(ショットタイマー風) =================
+const SEG_W = 13.2;   // 1桁ぶんの横幅
+const segPolys = (() => {
+  const h = 0.9;
+  const H = (y, x1, x2) => `${x1},${y} ${x1 + h},${y - h} ${x2 - h},${y - h} ${x2},${y} ${x2 - h},${y + h} ${x1 + h},${y + h}`;
+  const V = (x, y1, y2) => `${x},${y1} ${x + h},${y1 + h} ${x + h},${y2 - h} ${x},${y2} ${x - h},${y2 - h} ${x - h},${y1 + h}`;
+  return { a: H(0.9, 1.3, 8.7), b: V(9.1, 1.3, 8.7), c: V(9.1, 9.3, 16.7), d: H(17.1, 1.3, 8.7), e: V(0.9, 9.3, 16.7), f: V(0.9, 1.3, 8.7), g: H(9.0, 1.3, 8.7) };
+})();
+const SEG_MAP = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', ' ': '' };
+
+// n桁の表示を作る。消えている部分(うすい8)と、点灯する部分を重ねて描く
+function makeSeg(el, n) {
+  const vb = `0 0 ${(n * SEG_W + 2).toFixed(1)} 18`;
+  const digit = (i) => {
+    let g = `<g transform="translate(${(i * SEG_W).toFixed(1)} 0)">`;
+    for (const k of 'abcdefg') g += `<polygon class="sg" data-k="${k}" points="${segPolys[k]}"/>`;
+    return g + '<circle class="sg" data-k="p" cx="11.6" cy="17.1" r="1"/></g>';
+  };
+  let digits = '';
+  for (let i = 0; i < n; i++) digits += digit(i);
+  const body = `<g transform="translate(2 0) skewX(-6)">${digits}</g>`;
+  el.classList.add('sevenseg');
+  el.innerHTML = `<svg class="ghost" viewBox="${vb}" aria-hidden="true">${body}</svg><svg class="live" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
+  el._txt = null;
+  el._cells = Array.from(el.querySelectorAll('.live > g > g')).map((g) => {
+    const segs = {};
+    g.querySelectorAll('polygon').forEach((p) => { segs[p.dataset.k] = p; });
+    return { segs, p: g.querySelector('circle') };
+  });
+}
+// 表示する文字(例: ' 8.42')を点灯させる。小数点は直前の桁につく
+function setSeg(el, text) {
+  if (!el._cells || el._txt === text) return;
+  el._txt = text;
+  const cells = [];
+  for (const ch of text) {
+    if (ch === '.') { if (cells.length) cells[cells.length - 1].dp = true; continue; }
+    cells.push({ ch, dp: false });
+  }
+  const n = el._cells.length;
+  while (cells.length < n) cells.unshift({ ch: ' ', dp: false });
+  el._cells.forEach((c, i) => {
+    const d = cells[cells.length - n + i];
+    const on = SEG_MAP[d.ch] || '';
+    for (const k of 'abcdefg') c.segs[k].classList.toggle('on', on.includes(k));
+    c.p.classList.toggle('on', d.dp);
+  });
+}
+// 秒数を「008.42」の形にする(999.99が上限)
+function timeSeg3(x) {
+  return fmt(Math.min(Math.max(x, 0), 999.99)).padStart(6, '0');
+}
+function initSegDisplays() {
+  makeSeg($('segMain'), 5);
+  makeSeg($('segPrev'), 5);
+  setSeg($('segPrev'), timeSeg3(8.42));
+}
+// 発砲を検知したとき、画面を一瞬光らせる
+function flashLcd() {
+  const el = $('lcd2');
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+}
+// ショットタイマー風の文字表示(ドット文字の行)
+function paintShotLines() {
+  if (!store) return;
+  const sh = selSheet(), st = selStage();
+  const modeTxt = settings.mode === 'multi' ? 'MULTI' : settings.mode === 'single' ? 'SINGLE' : 'TIMED ' + settings.delay.toFixed(1) + 'S';
+  $('lnMode').textContent = 'MODE : ' + modeTxt;
+  let stage = 'FREE';
+  if (recordingActive() && st) {
+    const i = nextSlot(sh, st);
+    stage = st.short + ' ' + (i >= 0 ? `${i + 1}/${st.runs}` : 'FULL');
+  }
+  $('lnStage').textContent = 'STAGE : ' + stage;
+  $('lnTh').textContent = 'SENS  : ' + settings.th.toFixed(1) + ' dB';
+  $('lnLog').textContent = shots.slice(-3).map((x, k, arr) => {
+    const n = shots.length - arr.length + k + 1;
+    return `#${String(n).padStart(2, '0')} ${fmt(x.t).padStart(6, '0')}  +${fmt(x.split)}`;
+  }).join('\n');
+}
+let statusCls = '';
+function paintShotState() {
+  const names = { wait: 'STANDBY', go: 'GO!', done: 'END' };
+  $('lnState').textContent = 'STATE : ' + (!micOn ? 'MIC OFF' : (names[statusCls] || 'READY'));
+  $('sLed').className = 'led' + (!micOn ? '' : ' ' + (statusCls || 'ready'));
+  $('sMic').textContent = micOn ? 'MIC ON' : 'MIC OFF';
+}
+function applyTheme() {
+  document.body.dataset.theme = settings.theme;
+  document.body.dataset.led = settings.led;
+  document.querySelectorAll('#themes button').forEach((b) => b.classList.toggle('active', b.dataset.theme === settings.theme));
+  document.querySelectorAll('#leds button').forEach((b) => b.classList.toggle('active', b.dataset.led === settings.led));
+  $('themeExtra').hidden = settings.theme !== 'shot';
+}
+
 // ================= 画面表示 =================
 function showScreen(name) {
   ['setup', 'sheet', 'prof', 'run'].forEach((n) => { $(n).hidden = n !== name; });
@@ -1053,13 +1436,19 @@ function showScreen(name) {
 function setStatus(text, cls) {
   const el = $('status');
   el.textContent = text;
-  el.className = cls || '';
+  el.className = 'std-only' + (cls ? ' ' + cls : '');
+  statusCls = cls || '';
+  paintShotState();
 }
 function updateRunUI() {
   $('goBtn').disabled = !micOn || state === 'armed';
   $('undo').disabled = shots.length === 0;
   $('recBtn').hidden = !recordingActive();
   $('recBtn').disabled = shots.length === 0;
+  $('sGo').disabled = $('goBtn').disabled;
+  $('sUndo').disabled = shots.length === 0;
+  $('sRec').hidden = !recordingActive();
+  $('sRec').disabled = shots.length === 0;
 }
 
 function renderShots() {
@@ -1076,6 +1465,10 @@ function renderShots() {
     html += `<li><span class="n">#${i + 1}</span><span class="t">${fmt(s.t)}</span><span class="s">+${fmt(s.split)}</span></li>`;
   }
   $('list').innerHTML = html;
+  // ショットタイマー風の表示
+  $('lcdNo').textContent = '#' + String(Math.min(shots.length, 999)).padStart(3, '0');
+  setSeg($('segMain'), timeSeg3(last ? last.t : 0));
+  paintShotLines();
   updateRunUI();
 }
 
@@ -1131,6 +1524,7 @@ function renderTarget() {
       ? `${sh.name} のシート ・ ${i >= 0 ? `次は ${i + 1}回目` : '全回記録済み(上書きできます)'}`
       : '※ このモードでは記録されません';
   }
+  paintShotLines();
   updateRunUI();
 }
 
@@ -1155,6 +1549,7 @@ function draw(now) {
   if (p >= holdPeak || now - holdAt > 5000) { holdPeak = p; holdAt = now; }
   paintMeters(level);
   $('peakText').textContent = holdPeak > 0.001 ? (20 * Math.log10(holdPeak)).toFixed(1) + ' dB' : '--';
+  updateElapsed();
   rafId = requestAnimationFrame(draw);
 }
 
@@ -1185,7 +1580,8 @@ function renderSheetTab() {
     for (let i = 0; i < maxRuns; i++) {
       if (i >= st.runs) { tds += '<td class="na"></td>'; continue; }
       const v = s.runs[i];
-      const cls = v === null ? 'run' : (s.used.has(i) ? 'run' : 'run drop');
+      let cls = v === null ? 'run' : (s.used.has(i) ? 'run' : 'run drop');
+      if (v !== null && getPen(sh, st, i)) cls += ' pen';
       tds += `<td class="${cls}" data-s="${st.id}" data-r="${i}">${v === null ? '' : fmt(v)}</td>`;
     }
     body += `<tr><td class="lab" data-lab="${st.id}"><b>${esc(st.short)}</b><small>${esc(st.name)}</small></td>${tds}`
@@ -1199,11 +1595,15 @@ function renderSheetTab() {
 // タイムの欄をタップしたとき
 function openCellModal(sh, st, i) {
   const cur = getRuns(sh, st)[i];
+  const prof = profileOf(sh);
+  const curPen = getPen(sh, st, i);
+  const baseTxt = cur === null ? '' : fmt(curPen ? curPen.base : cur);
   openModal(`
     <h3>${esc(st.short)} ${esc(st.name)}</h3>
     <div class="m-sub">${esc(sh.name)} ・ ${i + 1}回目</div>
-    <label class="lbl" for="ceTime">タイム</label>
-    <div class="cf-time"><input id="ceTime" type="text" inputmode="decimal" value="${cur === null ? '' : fmt(cur)}" placeholder="例: 2.01"><span>秒</span></div>
+    <label class="lbl" for="ceTime">計測タイム(ペナルティ前)</label>
+    <div class="cf-time"><input id="ceTime" type="text" inputmode="decimal" value="${baseTxt}" placeholder="例: 2.01"><span>秒</span></div>
+    ${penaltyHTML(prof)}
     <div class="warn" id="ceErr"></div>
     <div class="btns">
       <button id="ceOk" class="primary big">保存</button>
@@ -1214,12 +1614,13 @@ function openCellModal(sh, st, i) {
     </div>`, (box) => {
     const input = box.querySelector('#ceTime');
     const err = box.querySelector('#ceErr');
+    const pen = wirePenalty(box, prof, st, input, curPen);
     const done = () => { closeModal(); saveStore(); renderSheetTab(); };
     box.querySelector('#ceOk').addEventListener('click', () => {
       if (input.value.trim() === '') { setRun(sh, st, i, null); done(); return; }
-      const t = parseTime(input.value);
-      if (t === null) { err.textContent = 'タイムは 0.01〜999.99 の数字で入力してください。'; return; }
-      setRun(sh, st, i, t);
+      const g = pen.get();
+      if (g === null) { err.textContent = 'タイムは 0.01〜999.99 の数字で入力してください。'; return; }
+      setRun(sh, st, i, g.total, g);
       done();
     });
     box.querySelector('#ceClear').addEventListener('click', () => { setRun(sh, st, i, null); done(); });
@@ -1311,6 +1712,8 @@ function renderProfTab() {
   $('profSel').innerHTML = store.profiles.map((p) => `<option value="${p.id}">${esc(p.name || '(名前なし)')}</option>`).join('');
   $('profSel').value = prof.id;
   $('profName').value = prof.name;
+  $('penMiss').value = prof.penMiss;
+  $('penDnf').value = prof.penDnf;
   const used = store.sheets.filter((s) => s.profileId === prof.id).length;
   $('profInfo').textContent = used ? `このプロファイルを使っているシート: ${used}件(変更はすべてのシートに反映されます)` : '';
   $('stageList').innerHTML = prof.stages.map((st, i) => `
@@ -1367,6 +1770,12 @@ for (const k of Object.keys(FIELDS)) {
   $(k + 'Num').addEventListener('change', (e) => setValue(k, parseFloat(e.target.value)));
 }
 $('autoPrompt').addEventListener('change', (e) => { settings.autoPrompt = e.target.checked; saveSettings(); });
+document.querySelectorAll('#themes button').forEach((b) => {
+  b.addEventListener('click', () => { settings.theme = b.dataset.theme; saveSettings(); applyTheme(); });
+});
+document.querySelectorAll('#leds button').forEach((b) => {
+  b.addEventListener('click', () => { settings.led = b.dataset.led; settings.ledSet = true; saveSettings(); applyTheme(); });
+});
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.step');
   if (!b) return;
@@ -1408,6 +1817,24 @@ $('goBtn').addEventListener('click', startRound);
 $('recBtn').addEventListener('click', openConfirm);
 $('resetBtn').addEventListener('click', resetRound);
 $('undo').addEventListener('click', undoShot);
+
+// ショットタイマー風の画面の操作
+$('sGo').addEventListener('click', startRound);
+$('sReset').addEventListener('click', resetRound);
+$('sUndo').addEventListener('click', undoShot);
+$('sRec').addEventListener('click', openConfirm);
+function leaveRun(target) {
+  if (state === 'armed' || shots.length) { toast('いまの計測をリセットしてから移動してください'); return false; }
+  resetRound();
+  showScreen(target);
+  return true;
+}
+$('sTabSheet').addEventListener('click', () => leaveRun('sheet'));
+$('sTabProf').addEventListener('click', () => leaveRun('setup'));
+$('sMic').addEventListener('click', () => {
+  if (state === 'armed' || shots.length) { toast('いまの計測をリセットしてから止めてください'); return; }
+  if (micOn) stopMic();
+});
 
 // 記録シート
 $('sheetSel').addEventListener('change', (e) => { store.view.sheetId = e.target.value; saveStore(); renderSheetTab(); });
@@ -1461,6 +1888,14 @@ $('profName').addEventListener('input', (e) => {
   const opt = $('profSel').selectedOptions[0];
   if (opt) opt.textContent = e.target.value || '(名前なし)';
 });
+for (const k of ['penMiss', 'penDnf']) {
+  $(k).addEventListener('change', (e) => {
+    const p = curProfile();
+    p[k] = penNum(e.target.value, k === 'penMiss' ? 3 : 30);
+    e.target.value = p[k];
+    saveStore();
+  });
+}
 $('profNew').addEventListener('click', () => {
   openModal(`
     <h3>新しいプロファイル</h3>
@@ -1476,7 +1911,7 @@ $('profNew').addEventListener('click', () => {
     box.querySelector('#pnOk').addEventListener('click', () => {
       const name = nameEl.value.trim();
       if (!name) { box.querySelector('#pnErr').textContent = '競技名を入力してください。'; return; }
-      const p = { id: uid(), name, stages: [{ id: uid(), short: 'S1', name: '種目1', runs: 5, counted: 4, shots: 5 }] };
+      const p = { id: uid(), name, penMiss: 3, penDnf: 30, stages: [{ id: uid(), short: 'S1', name: '種目1', runs: 5, counted: 4, shots: 5 }] };
       store.profiles.push(p);
       store.view.profileId = p.id;
       profChanged();
@@ -1577,6 +2012,7 @@ $('backupIn').addEventListener('click', () => {
       if (err) { box.querySelector('#rsErr').textContent = err; return; }
       closeModal();
       $('backupBox').value = '';
+      applyTheme();
       setMode(settings.mode);
       refreshFields();
       renderProfTab();
@@ -1590,6 +2026,8 @@ $('backupIn').addEventListener('click', () => {
 // ---- 起動時 ----
 loadSettings();
 loadStore();
+initSegDisplays();
+applyTheme();
 setMode(settings.mode);
 refreshFields();
 renderTarget();
