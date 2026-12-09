@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Steel Timer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" media="print" onload="this.media='all'">
 <style>
   :root {
     color-scheme: dark;
@@ -262,7 +259,7 @@
   .sheet td.run.pen::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
 
   /* ===== ショットタイマー風デザイン ===== */
-  :root { --seg-on: #39ff6a; --seg-off: #0b2314; --dot: "DotGothic16", ui-monospace, "SF Mono", Menlo, "Hiragino Sans", monospace; }
+  :root { --seg-on: #ffb000; --seg-off: #2b1f00; }
   body[data-led=red]   { --seg-on: #ff3b30; --seg-off: #2a0e0c; }
   body[data-led=green] { --seg-on: #39ff6a; --seg-off: #0b2314; }
   body[data-led=amber] { --seg-on: #ffb000; --seg-off: #2b1f00; }
@@ -279,66 +276,121 @@
   .sevenseg .live .sg { fill: var(--seg-on); opacity: 0; }
   .sevenseg .live .sg.on { opacity: 1; }
 
-  /* 計測画面全体(ショットタイマー風) */
-  body[data-theme=shot] #run { padding: 0 0 max(env(safe-area-inset-bottom), 14px); background: #444; }
-  .st-title {
-    background: #3355aa; color: #fff; font-weight: 700; font-size: 21px;
-    padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+  /* ===== スチール風デザイン(オリジナル) ===== */
+  body[data-theme=shot] { --sp-bg: #14171a; --sp-panel: #1f2328; --sp-edge: #3b424a; --sp-text: #e6e9ec; --sp-sub: #8d96a0; --sp-accent: #ff7a1a; }
+  body[data-theme=shot] #run {
+    padding: 0 0 0;
+    background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 2px, transparent 2px 6px),
+      linear-gradient(#191d21, #101214);
   }
-  .st-tabs { display: flex; background: #dcdcdc; }
-  .st-tabs button { flex: 1; border-radius: 0; background: transparent; color: #555; padding: 11px 0; font-size: 15px; letter-spacing: .06em; }
-  .st-tabs button.on { background: #5a8fc0; color: #fff; }
-  body[data-theme=shot] #runTarget { margin: 0; padding: 10px 14px 0; }
-  body[data-theme=shot] #runTarget select { background: #333; border-color: #222; color: var(--seg-on); font-family: var(--dot); }
-  body[data-theme=shot] #runTarget .hint { color: #aaa; }
+  .sp-head { align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 10px) 14px 8px; }
+  body[data-theme=shot] .sp-head { display: flex; }
+  .sp-logo { margin: 0 auto; font-weight: 900; letter-spacing: .18em; font-size: 15px; color: var(--sp-sub); }
+  .sp-logo b { color: var(--sp-accent); margin-left: .35em; }
+  button.sp-btn {
+    background: linear-gradient(#303640, #262b32); color: var(--sp-text); border: 1px solid var(--sp-edge);
+    border-radius: 10px; padding: 9px 12px; font-size: 14px; box-shadow: 0 2px 0 #0b0c0e;
+  }
+  button.sp-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+  button.sp-mic { display: flex; align-items: center; gap: 7px; font-size: 13px; letter-spacing: .06em; }
+  .led { width: 12px; height: 12px; border-radius: 50%; flex: none; background: #ff2a2a; box-shadow: 0 0 6px #ff2a2a; }
+  .led.ready { background: #3ddc4a; box-shadow: 0 0 6px #3ddc4a; }
+  .led.wait  { background: #ffb000; box-shadow: 0 0 8px #ffb000; }
+  .led.go    { background: #7dff9a; box-shadow: 0 0 10px #7dff9a; }
+  .led.done  { background: #fff; box-shadow: 0 0 8px #ffffffaa; }
 
-  .st-lcd { background: #444; padding: 10px 14px 8px; }
-  .st-lcd.prev { border-radius: 10px; margin-top: 12px; padding: 14px 36px; }
-  .st-time { display: flex; align-items: flex-end; gap: 8px; }
-  .st-no { font-family: var(--dot); color: var(--seg-on); font-size: 15px; min-width: 46px; padding-bottom: 8px; }
-  .st-time .sevenseg { flex: 1; min-width: 0; }
-  .st-lines { font-family: var(--dot); color: var(--seg-on); font-size: 15px; line-height: 1.45; margin: 10px 0 8px; }
-  #lnLog { white-space: pre; height: 4.35em; overflow: hidden; opacity: .85; }
-  .meter.strip { height: 14px; border-radius: 3px; background: repeating-linear-gradient(90deg, #3a3a3a 0 6px, transparent 6px 9px), #2e2e2e; }
+  body[data-theme=shot] #runTarget { margin: 0; padding: 2px 14px 0; }
+  .stagebar { display: flex; gap: 8px; align-items: stretch; }
+  .stagebar select { flex: 1; min-width: 0; }
+  .stagebar .sp-btn { width: 46px; padding: 0; }
+  body[data-theme=shot] #runTarget select { background: var(--sp-panel); border-color: var(--sp-edge); color: var(--sp-text); font-weight: 700; }
+  body[data-theme=shot] #runTarget .hint { color: var(--sp-sub); margin: 5px 2px 0; }
+
+  .sp-body { padding: 8px 14px 4px; }
+  .sp-plates { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; margin-bottom: 10px; }
+  .plate {
+    width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 15px;
+    color: #2a2f35; background: radial-gradient(circle at 35% 30%, #aab2bb, #5d646c 70%); border: 2px solid #2c3137;
+    box-shadow: inset 0 -3px 5px rgba(0,0,0,.35), 0 2px 0 #0a0b0d;
+  }
+  .plate.on { color: #2a1200; background: radial-gradient(circle at 35% 30%, #ffd2a0, var(--sp-accent) 70%); border-color: #7a3300; box-shadow: inset 0 -3px 5px rgba(0,0,0,.25), 0 0 14px #ff7a1a99, 0 2px 0 #0a0b0d; }
+  .plate.hit { animation: plateHit .35s ease-out; }
+  @keyframes plateHit { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  .sp-plates em { font-style: normal; color: var(--sp-accent); font-weight: 800; }
+
+  .sp-display {
+    position: relative; border-radius: 14px; padding: 12px 18px 12px; border: 2px solid #4a525b;
+    background:
+      radial-gradient(circle at 9px 9px, #8b949d 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at calc(100% - 9px) 9px, #8b949d 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 9px calc(100% - 9px), #8b949d 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #8b949d 0 2.5px, transparent 3.5px),
+      linear-gradient(#08090a, #101214);
+    box-shadow: inset 0 0 22px rgba(0,0,0,.9), 0 3px 0 #0a0b0d;
+  }
+  .sp-dtop { display: flex; justify-content: space-between; align-items: center; font-size: 12px; letter-spacing: .14em; font-weight: 800; color: var(--sp-sub); margin: 0 6px 4px; }
+  #lnState { color: var(--sp-sub); }
+  #lnState[data-s=wait] { color: #ffb000; }
+  #lnState[data-s=go] { color: #7dff9a; }
+  #lnState[data-s=done] { color: #fff; }
+  #lnState[data-s=off] { color: #ff5252; }
+  .sp-display .sevenseg { margin: 0 6px 8px; }
+  .sp-cells { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; border-top: 1px solid #2a3037; padding-top: 8px; }
+  .sp-cells div { text-align: center; min-width: 0; }
+  .sp-cells span { display: block; font-size: 9px; letter-spacing: .1em; color: var(--sp-sub); font-weight: 700; }
+  .sp-cells b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--sp-text); margin-top: 2px; white-space: nowrap; }
+  .sp-cells b.good { color: #5df08a; }
+  .sp-cells b.bad { color: #ff7066; }
+  @keyframes spflash { 0% { border-color: var(--seg-on); box-shadow: inset 0 0 34px var(--seg-on), 0 3px 0 #0a0b0d; } 100% { border-color: #4a525b; box-shadow: inset 0 0 22px rgba(0,0,0,.9), 0 3px 0 #0a0b0d; } }
+  .sp-body.flash .sp-display { animation: spflash .4s ease-out; }
+
+  .meter.strip { height: 12px; margin-top: 10px; border-radius: 3px; background: repeating-linear-gradient(90deg, #262b31 0 6px, transparent 6px 9px), #15181b; }
   .meter.strip .bar { background: repeating-linear-gradient(90deg, var(--seg-on) 0 6px, transparent 6px 9px); }
-  .meter.strip .bar.hit { background: repeating-linear-gradient(90deg, #ffb74d 0 6px, transparent 6px 9px); }
-  @keyframes stflash { 0% { background: #6a6a6a; } 100% { background: #444; } }
-  .st-body.flash .st-lcd { animation: stflash .35s ease-out; }
+  .meter.strip .bar.hit { background: repeating-linear-gradient(90deg, #ff5a3c 0 6px, transparent 6px 9px); }
 
-  .st-panel { margin: 8px 12px 0; background: #5252e8; border-radius: 18px; padding: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
-  .st-conn { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .led { width: 18px; height: 18px; border-radius: 50%; flex: none; background: #ff2a2a; box-shadow: inset 0 -2px 3px rgba(0,0,0,.35), 0 0 8px #ff2a2a88; }
-  .led.ready { background: #3ddc4a; box-shadow: inset 0 -2px 3px rgba(0,0,0,.35), 0 0 8px #3ddc4a88; }
-  .led.wait  { background: #ffb000; box-shadow: inset 0 -2px 3px rgba(0,0,0,.35), 0 0 10px #ffb000; }
-  .led.go    { background: #7dff9a; box-shadow: inset 0 -2px 3px rgba(0,0,0,.2), 0 0 14px #7dff9a; }
-  .led.done  { background: #fff; box-shadow: inset 0 -2px 3px rgba(0,0,0,.25), 0 0 10px #ffffffaa; }
-  button.st-mic { background: #aaa; color: #fff; border-radius: 99px; padding: 8px 22px; font-size: 15px; letter-spacing: .08em; }
-  .st-ctl { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
-  .st-updown { display: flex; flex-direction: column; gap: 14px; }
-  button.round { width: 66px; height: 66px; border-radius: 50%; padding: 0; background: #dcdcdc; color: #444; font-size: 26px; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
-  button.round:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
-  button.st-go {
-    width: 150px; height: 150px; border-radius: 50%; padding: 0; font-size: 26px; letter-spacing: .06em;
-    background: radial-gradient(circle at 50% 35%, #3be03b, #1fbf1f 70%); color: #fff;
-    box-shadow: 0 6px 0 #0d6b0d, inset 0 2px 0 rgba(255,255,255,.35);
+  .sp-row { display: flex; gap: 8px; margin-top: 10px; }
+  .sp-step { flex: 1; display: flex; align-items: center; gap: 6px; background: var(--sp-panel); border: 1px solid var(--sp-edge); border-radius: 12px; padding: 6px 8px; min-width: 0; }
+  .sp-step > span { font-size: 10px; letter-spacing: .1em; color: var(--sp-sub); font-weight: 800; }
+  .sp-step > b { flex: 1; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sp-step .sp-btn { padding: 0; width: 38px; height: 38px; font-size: 20px; flex: none; }
+  .sp-step .sp-btn.dnf { width: auto; padding: 0 10px; font-size: 13px; letter-spacing: .06em; }
+  .sp-step .sp-btn.on { background: #c0392b; color: #fff; border-color: #ff7066; }
+
+  .sp-log { margin-top: 10px; background: var(--sp-panel); border: 1px solid var(--sp-edge); border-radius: 12px; padding: 6px 10px; height: 118px; overflow-y: auto; }
+  .sp-log .r { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-variant-numeric: tabular-nums; font-size: 15px; border-bottom: 1px solid #2a3037; }
+  .sp-log .r:last-child { border-bottom: 0; }
+  .sp-log .n { width: 30px; color: var(--sp-sub); font-size: 12px; }
+  .sp-log .t { width: 52px; font-weight: 700; }
+  .sp-log .b { flex: 1; height: 8px; background: #15181b; border-radius: 4px; overflow: hidden; }
+  .sp-log .b u { display: block; height: 100%; background: #6b7782; border-radius: 4px; }
+  .sp-log .fast .b u { background: var(--sp-accent); }
+  .sp-log .s { width: 56px; text-align: right; color: var(--sp-sub); font-size: 13px; }
+  .sp-log .fast .s { color: var(--sp-accent); font-weight: 700; }
+  .sp-log .empty { color: var(--sp-sub); font-size: 13px; text-align: center; padding: 38px 0; }
+
+  .sp-prev { border-radius: 14px; margin-top: 12px; padding: 14px 36px; border: 2px solid #4a525b; background: linear-gradient(#08090a, #101214); box-shadow: inset 0 0 22px rgba(0,0,0,.9); }
+
+  .sp-dock { position: sticky; bottom: 0; margin-top: auto; padding: 8px 14px max(env(safe-area-inset-bottom), 12px); background: linear-gradient(transparent, #0d0f11 22%); }
+  .sp-sub { display: flex; gap: 8px; margin-bottom: 8px; }
+  .sp-sub button { flex: 1; padding: 12px 4px; font-size: 14px; letter-spacing: .08em; }
+  .sp-sub button#sRec { background: linear-gradient(#2e7d4a, #226239); border-color: #3f9a62; color: #fff; }
+  button.sp-go {
+    width: 100%; padding: 22px 0; border-radius: 16px; font-size: 26px; letter-spacing: .3em; text-indent: .3em;
+    color: #2a1200; background: linear-gradient(#ff9a45, #ee6a10); border: 1px solid #ffb06a;
+    box-shadow: 0 6px 0 #9a3f00, 0 10px 18px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.35);
   }
-  button.st-go:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #0d6b0d, inset 0 2px 0 rgba(255,255,255,.35); }
-  .st-sub { display: flex; gap: 8px; margin-top: 16px; }
-  .st-sub button { flex: 1; background: rgba(255,255,255,.22); color: #fff; padding: 12px 4px; font-size: 14px; letter-spacing: .06em; }
-  .st-sub button#sRec { background: #f0a020; color: #2a1700; }
-  @media (max-height: 760px) {
-    .st-title { font-size: 18px; padding-bottom: 8px; }
-    .st-tabs button { padding: 8px 0; }
-    .st-lines { font-size: 13px; margin: 6px 0; }
-    .st-no { font-size: 13px; }
-    #lnLog { height: 3.9em; }
-    .st-panel { padding: 10px 12px; margin-top: 4px; }
-    .st-conn { margin-bottom: 6px; }
-    button.round { width: 54px; height: 54px; font-size: 22px; }
-    .st-updown { gap: 10px; }
-    button.st-go { width: 118px; height: 118px; font-size: 22px; }
-    .st-sub { margin-top: 10px; }
-    .st-sub button { padding: 9px 4px; }
+  button.sp-go:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 #9a3f00, inset 0 2px 0 rgba(255,255,255,.35); }
+  button.sp-go:disabled { opacity: 1; filter: grayscale(.9) brightness(.55); }
+
+  @media (max-height: 780px) {
+    .sp-head { padding-top: calc(env(safe-area-inset-top) + 6px); padding-bottom: 4px; }
+    .plate { width: 36px; height: 36px; font-size: 13px; }
+    .sp-plates { min-height: 38px; margin-bottom: 6px; }
+    .sp-log { height: 84px; }
+    .sp-log .empty { padding: 22px 0; }
+    button.sp-go { padding: 16px 0; font-size: 22px; }
+    .sp-row { margin-top: 8px; }
   }
 </style>
 </head>
@@ -390,7 +442,7 @@
     <h2>計測画面のデザイン</h2>
     <div class="seg" id="themes">
       <button data-theme="std">標準</button>
-      <button data-theme="shot">ショットタイマー風</button>
+      <button data-theme="shot">スチール風</button>
     </div>
     <div id="themeExtra" hidden>
       <label class="lbl">表示の色</label>
@@ -399,9 +451,9 @@
         <button data-led="green">緑</button>
         <button data-led="amber">橙</button>
       </div>
-      <div class="st-lcd prev"><div id="segPrev"></div></div>
+      <div class="sp-prev"><div id="segPrev"></div></div>
     </div>
-    <p class="hint">「ショットタイマー風」は、実物のショットタイマーのように、大きな7セグメントの数字とドット文字で表示します。計測画面だけが変わります。</p>
+    <p class="hint">「スチール風」は、鉄板のプレートをイメージした画面です。撃った弾の数だけプレートが光り、ベストとの差や、未命中・DNFのボタンなど、競技向けの機能が付きます。計測画面だけが変わります。</p>
   </section>
 
   <section class="card">
@@ -526,17 +578,18 @@
     <span id="runMic" class="pill ok">マイクON</span>
   </header>
 
-  <div class="v-shot" id="shotTop">
-    <div class="st-title">Steel Timer</div>
-    <div class="st-tabs">
-      <button type="button" class="on">TIMER</button>
-      <button type="button" id="sTabSheet">SCORE</button>
-      <button type="button" id="sTabProf">CONFIG</button>
-    </div>
+  <div class="v-shot sp-head" id="shotTop">
+    <button type="button" id="sBack" class="sp-btn">‹ 設定</button>
+    <span class="sp-logo">STEEL<b>TIMER</b></span>
+    <button type="button" id="sMic" class="sp-btn sp-mic"><i class="led" id="sLed"></i><span id="sMicTxt">MIC ON</span></button>
   </div>
 
   <div id="runTarget" class="run-target" hidden>
-    <select id="runStage"></select>
+    <div class="stagebar">
+      <button type="button" id="sPrev" class="v-shot sp-btn" aria-label="前の種目">◀</button>
+      <select id="runStage"></select>
+      <button type="button" id="sNext" class="v-shot sp-btn" aria-label="次の種目">▶</button>
+    </div>
     <div id="runSheet" class="hint"></div>
   </div>
 
@@ -556,41 +609,38 @@
   </div>
 
   <!-- ショットタイマー風の表示 -->
-  <div class="v-shot st-body" id="lcd2">
-    <div class="st-lcd">
-      <div class="st-time">
-        <span class="st-no" id="lcdNo">#000</span>
-        <div id="segMain"></div>
+  <div class="v-shot sp-body" id="lcd2">
+    <div class="sp-plates" id="spPlates"></div>
+    <div class="sp-display">
+      <div class="sp-dtop"><span id="lnState">READY</span><span id="lnMode">MULTI</span><span id="lnStage">FREE</span></div>
+      <div id="segMain"></div>
+      <div class="sp-cells">
+        <div><span>SHOT</span><b id="cShot">0</b></div>
+        <div><span>SPLIT</span><b id="cSplit">--</b></div>
+        <div><span>ELAPSED</span><b id="cElapsed">0.00</b></div>
+        <div><span>BEST</span><b id="cBest">--</b></div>
+        <div><span>vs BEST</span><b id="cDelta">--</b></div>
       </div>
-      <div class="st-lines">
-        <div id="lnMode"></div>
-        <div id="lnState"></div>
-        <div id="lnStage"></div>
-        <div id="lnElapsed"></div>
-        <div id="lnLog"></div>
-        <div id="lnTh"></div>
+    </div>
+    <div class="meter strip"><div class="bar"></div><div class="thLine"></div></div>
+
+    <div class="sp-row">
+      <div class="sp-step"><span>SENS</span>
+        <button type="button" id="sDown" class="step sp-btn" data-key="th" data-d="-0.5" aria-label="感度しきい値を下げる">−</button>
+        <b id="lnTh">-10.0 dB</b>
+        <button type="button" id="sUp" class="step sp-btn" data-key="th" data-d="0.5" aria-label="感度しきい値を上げる">+</button>
       </div>
-      <div class="meter strip"><div class="bar"></div><div class="thLine"></div></div>
+    </div>
+    <div class="sp-row" id="spPen">
+      <div class="sp-step"><span>MISS</span>
+        <button type="button" id="mMinus" class="sp-btn" aria-label="未命中を減らす">−</button>
+        <b id="mVal">0</b>
+        <button type="button" id="mPlus" class="sp-btn" aria-label="未命中を増やす">+</button>
+        <button type="button" id="mDnf" class="sp-btn dnf">DNF</button>
+      </div>
     </div>
 
-    <div class="st-panel">
-      <div class="st-conn">
-        <i class="led" id="sLed"></i>
-        <button type="button" id="sMic" class="st-mic">MIC ON</button>
-      </div>
-      <div class="st-ctl">
-        <div class="st-updown">
-          <button type="button" id="sUp" class="step round" data-key="th" data-d="0.5" aria-label="しきい値を上げる">▲</button>
-          <button type="button" id="sDown" class="step round" data-key="th" data-d="-0.5" aria-label="しきい値を下げる">▼</button>
-        </div>
-        <button type="button" id="sGo" class="st-go">START</button>
-      </div>
-      <div class="st-sub">
-        <button type="button" id="sUndo">UNDO</button>
-        <button type="button" id="sReset">RESET</button>
-        <button type="button" id="sRec" hidden>REC</button>
-      </div>
-    </div>
+    <div class="sp-log" id="stLog"></div>
   </div>
 
   <div class="meter std-only"><div class="bar"></div><div class="thLine"></div></div>
@@ -612,6 +662,15 @@
       <button id="recBtn" class="huge" hidden>記録</button>
       <button id="resetBtn" class="huge">リセット</button>
     </div>
+  </div>
+
+  <div class="v-shot sp-dock">
+    <div class="sp-sub">
+      <button type="button" id="sUndo" class="sp-btn">UNDO</button>
+      <button type="button" id="sReset" class="sp-btn">RESET</button>
+      <button type="button" id="sRec" class="sp-btn" hidden>REC 記録</button>
+    </div>
+    <button type="button" id="sGo" class="sp-go">START</button>
   </div>
 </main>
 
@@ -644,7 +703,7 @@ const FIELDS = {
 };
 const THEMES = ['std', 'shot'];
 const LEDS = ['red', 'green', 'amber'];
-const settings = { mode: 'multi', th: -10, dead: 200, delay: 3, autoPrompt: true, theme: 'std', led: 'green', ledSet: false };
+const settings = { mode: 'multi', th: -10, dead: 200, delay: 3, autoPrompt: true, theme: 'std', led: 'amber', ledSet: false };
 
 const $ = (id) => document.getElementById(id);
 const bars = document.querySelectorAll('.bar');
@@ -667,6 +726,8 @@ let store = null;     // 記録データ(競技プロファイル・シート)
 let storageWarned = false;
 let elapsedFrozen = 0;    // 計測が止まったときの経過秒数
 let lastElapsedTxt = '';
+let runPen = { miss: 0, dnf: false };   // 計測画面で入力中のペナルティ(記録の確認に引き継ぐ)
+let platesShown = 0;
 
 // ================= 小さな道具 =================
 let toastTimer = null;
@@ -1126,6 +1187,7 @@ function startRound() {
 
 function resetRound() {
   cancelBeep();
+  runPen = { miss: 0, dnf: false };
   state = 'idle';
   started = false;
   shots = [];
@@ -1239,8 +1301,8 @@ function openConfirm() {
     };
     updateWarn();
     slotEl.addEventListener('change', updateWarn);
-    const pen = wirePenalty(box, prof, st, timeEl, null);
-    if (shots.length < st.shots) {
+    const pen = wirePenalty(box, prof, st, timeEl, { miss: Math.min(runPen.miss, st.shots), dnf: runPen.dnf });
+    if (shots.length < st.shots && runPen.miss === 0) {
       box.querySelector('#pnHint').textContent = `撃った弾は${shots.length}発です(この種目は${st.shots}発)。当たらなかったプレートがあれば「未命中」を足してください。`;
     }
     box.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
@@ -1323,7 +1385,7 @@ function updateElapsed() {
   if (s === lastElapsedTxt) return;
   lastElapsedTxt = s;
   $('elapsed').textContent = s;
-  $('lnElapsed').textContent = 'ELAPSED : ' + s.padStart(6, '0');
+  $('cElapsed').textContent = s;
 }
 
 // ================= 7セグメント表示(ショットタイマー風) =================
@@ -1390,31 +1452,81 @@ function flashLcd() {
   void el.offsetWidth;
   el.classList.add('flash');
 }
-// ショットタイマー風の文字表示(ドット文字の行)
+// この種目での、これまでのベスト(ペナルティ込みの最終タイムの最小)
+function bestOf(sh, st) {
+  const r = getRuns(sh, st).filter((v) => v !== null);
+  return r.length ? Math.min(...r) : null;
+}
+// スチール風画面の表示を更新する
 function paintShotLines() {
   if (!store) return;
   const sh = selSheet(), st = selStage();
-  const modeTxt = settings.mode === 'multi' ? 'MULTI' : settings.mode === 'single' ? 'SINGLE' : 'TIMED ' + settings.delay.toFixed(1) + 'S';
-  $('lnMode').textContent = 'MODE : ' + modeTxt;
+  const rec = !!(recordingActive() && st);
+  $('lnMode').textContent = settings.mode === 'multi' ? 'MULTI' : settings.mode === 'single' ? 'SINGLE' : 'TIMED ' + settings.delay.toFixed(1) + 's';
   let stage = 'FREE';
-  if (recordingActive() && st) {
+  if (rec) {
     const i = nextSlot(sh, st);
     stage = st.short + ' ' + (i >= 0 ? `${i + 1}/${st.runs}` : 'FULL');
   }
-  $('lnStage').textContent = 'STAGE : ' + stage;
-  $('lnTh').textContent = 'SENS  : ' + settings.th.toFixed(1) + ' dB';
-  $('lnLog').textContent = shots.slice(-3).map((x, k, arr) => {
-    const n = shots.length - arr.length + k + 1;
-    return `#${String(n).padStart(2, '0')} ${fmt(x.t).padStart(6, '0')}  +${fmt(x.split)}`;
-  }).join('\n');
+  $('lnStage').textContent = stage;
+  $('lnTh').textContent = settings.th.toFixed(1) + ' dB';
+
+  const last = shots.length ? shots[shots.length - 1] : null;
+  $('cShot').textContent = shots.length + (rec ? '/' + st.shots : '');
+  $('cSplit').textContent = last ? fmt(last.split) : '--';
+  const best = rec ? bestOf(sh, st) : null;
+  $('cBest').textContent = best === null ? '--' : fmt(best);
+  let dTxt = '--', dCls = '';
+  if (rec && best !== null && last && shots.length >= st.shots) {
+    const d = Math.round((finalTime(last.t, runPen.miss, runPen.dnf, profileOf(sh)) - best) * 100) / 100;
+    dTxt = (d > 0 ? '+' : d < 0 ? '−' : '±') + fmt(Math.abs(d));
+    dCls = d < 0 ? 'good' : d > 0 ? 'bad' : '';
+  }
+  $('cDelta').textContent = dTxt;
+  $('cDelta').className = dCls;
+
+  // プレート(撃った数だけ光る)
+  const target = rec ? Math.min(st.shots, 12) : 5;
+  let ph = '';
+  for (let i = 0; i < target; i++) {
+    const on = i < shots.length;
+    ph += `<i class="plate${on ? ' on' : ''}${on && i === shots.length - 1 && shots.length > platesShown ? ' hit' : ''}">${i + 1}</i>`;
+  }
+  if (shots.length > target) ph += `<em>+${shots.length - target}</em>`;
+  $('spPlates').innerHTML = ph;
+  platesShown = shots.length;
+
+  // 未命中・DNF
+  $('spPen').hidden = !rec;
+  $('mVal').textContent = runPen.miss;
+  $('mDnf').classList.toggle('on', runPen.dnf);
+
+  // 弾ごとの記録(バーは、前の弾からの間隔)
+  if (!shots.length) {
+    $('stLog').innerHTML = '<div class="empty">撃つと、ここに記録が出ます</div>';
+  } else {
+    const maxS = Math.max(0.01, ...shots.map((x) => x.split));
+    const fastest = shots.length > 1 ? Math.min(...shots.slice(1).map((x) => x.split)) : null;
+    let h = '';
+    for (let i = shots.length - 1; i >= 0; i--) {
+      const x = shots[i];
+      const fast = i > 0 && x.split === fastest;
+      h += `<div class="r${fast ? ' fast' : ''}"><span class="n">#${i + 1}</span><span class="t">${fmt(x.t)}</span>`
+        + `<span class="b"><u style="width:${Math.max(3, x.split / maxS * 100).toFixed(0)}%"></u></span><span class="s">+${fmt(x.split)}</span></div>`;
+    }
+    $('stLog').innerHTML = h;
+  }
 }
 let statusCls = '';
 function paintShotState() {
   const names = { wait: 'STANDBY', go: 'GO!', done: 'END' };
-  $('lnState').textContent = 'STATE : ' + (!micOn ? 'MIC OFF' : (names[statusCls] || 'READY'));
+  const el = $('lnState');
+  el.textContent = !micOn ? 'MIC OFF' : (names[statusCls] || 'READY');
+  el.dataset.s = !micOn ? 'off' : (statusCls || 'ready');
   $('sLed').className = 'led' + (!micOn ? '' : ' ' + (statusCls || 'ready'));
-  $('sMic').textContent = micOn ? 'MIC ON' : 'MIC OFF';
+  $('sMicTxt').textContent = micOn ? 'MIC ON' : 'MIC OFF';
 }
+
 function applyTheme() {
   document.body.dataset.theme = settings.theme;
   document.body.dataset.led = settings.led;
@@ -1466,13 +1578,13 @@ function renderShots() {
   }
   $('list').innerHTML = html;
   // ショットタイマー風の表示
-  $('lcdNo').textContent = '#' + String(Math.min(shots.length, 999)).padStart(3, '0');
   setSeg($('segMain'), timeSeg3(last ? last.t : 0));
   paintShotLines();
   updateRunUI();
 }
 
 // 記録先(シート・種目)の選択欄と、計測画面の表示を更新する
+function prof0(sh) { return profileOf(sh); }
 function renderTarget() {
   if (!store) return;
   const sh = selSheet();
@@ -1520,6 +1632,9 @@ function renderTarget() {
     const multi = settings.mode === 'multi';
     runStageEl.hidden = !multi;
     const i = nextSlot(sh, st);
+    const pi = prof0(sh).stages.findIndex((x) => x.id === st.id);
+    $('sPrev').disabled = pi <= 0;
+    $('sNext').disabled = pi >= prof0(sh).stages.length - 1;
     $('runSheet').textContent = multi
       ? `${sh.name} のシート ・ ${i >= 0 ? `次は ${i + 1}回目` : '全回記録済み(上書きできます)'}`
       : '※ このモードでは記録されません';
@@ -1818,23 +1933,46 @@ $('recBtn').addEventListener('click', openConfirm);
 $('resetBtn').addEventListener('click', resetRound);
 $('undo').addEventListener('click', undoShot);
 
-// ショットタイマー風の画面の操作
+// スチール風の画面の操作
+function runBusy(msg) {
+  if (state === 'armed' || shots.length) { toast(msg); return true; }
+  return false;
+}
 $('sGo').addEventListener('click', startRound);
 $('sReset').addEventListener('click', resetRound);
 $('sUndo').addEventListener('click', undoShot);
 $('sRec').addEventListener('click', openConfirm);
-function leaveRun(target) {
-  if (state === 'armed' || shots.length) { toast('いまの計測をリセットしてから移動してください'); return false; }
+$('sBack').addEventListener('click', () => {
+  if (runBusy('いまの計測をリセットしてから戻ってください')) return;
   resetRound();
-  showScreen(target);
-  return true;
-}
-$('sTabSheet').addEventListener('click', () => leaveRun('sheet'));
-$('sTabProf').addEventListener('click', () => leaveRun('setup'));
+  showScreen('setup');
+});
 $('sMic').addEventListener('click', () => {
-  if (state === 'armed' || shots.length) { toast('いまの計測をリセットしてから止めてください'); return; }
+  if (runBusy('いまの計測をリセットしてから止めてください')) return;
   if (micOn) stopMic();
 });
+function stepStage(d) {
+  const sh = selSheet();
+  if (!sh || runBusy('いまの計測をリセットしてから種目を変えてください')) return;
+  const stages = profileOf(sh).stages;
+  const n = stages[stages.findIndex((x) => x.id === store.sel.stageId) + d];
+  if (!n) return;
+  store.sel.stageId = n.id;
+  saveStore();
+  runPen = { miss: 0, dnf: false };
+  renderTarget();
+}
+$('sPrev').addEventListener('click', () => stepStage(-1));
+$('sNext').addEventListener('click', () => stepStage(1));
+function stepMiss(d) {
+  const st = selStage();
+  if (!st) return;
+  runPen.miss = Math.min(st.shots, Math.max(0, runPen.miss + d));
+  paintShotLines();
+}
+$('mMinus').addEventListener('click', () => stepMiss(-1));
+$('mPlus').addEventListener('click', () => stepMiss(1));
+$('mDnf').addEventListener('click', () => { runPen.dnf = !runPen.dnf; paintShotLines(); });
 
 // 記録シート
 $('sheetSel').addEventListener('change', (e) => { store.view.sheetId = e.target.value; saveStore(); renderSheetTab(); });
